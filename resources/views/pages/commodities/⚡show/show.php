@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\CommodityCondition;
 use App\Models\Commodity;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
@@ -40,29 +39,10 @@ new class extends Component
     #[Computed]
     public function conditionStyle(): array
     {
-        $condition = $this->commodity?->condition;
-
-        return match ($condition) {
-            CommodityCondition::GOOD => [
-                'icon' => 'fa-check-circle',
-                'badge' => 'badge-success',
-                'label' => 'Baik',
-            ],
-            CommodityCondition::POOR => [
-                'icon' => 'fa-exclamation-circle',
-                'badge' => 'badge-warning',
-                'label' => 'Rusak Ringan',
-            ],
-            CommodityCondition::HEAVILY_DAMAGED => [
-                'icon' => 'fa-times-circle',
-                'badge' => 'badge-danger',
-                'label' => 'Rusak Berat',
-            ],
-            default => [
-                'icon' => 'fa-question-circle',
-                'badge' => 'badge-secondary',
-                'label' => 'Tidak Diketahui',
-            ],
-        };
+        return $this->commodity?->condition?->style() ?? [
+            'icon' => 'fa-question-circle',
+            'badge' => 'badge-secondary',
+            'label' => 'Tidak Diketahui',
+        ];
     }
 };

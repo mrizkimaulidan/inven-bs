@@ -76,10 +76,7 @@ class UpdateUserForm extends Form
 
             /** @var Role $roleToAssign */
             $roleToAssign = Role::query()->with('permissions')->findOrFail($this->role_id);
-            $rolePermissionNames = $roleToAssign->permissions->pluck('name');
-            $actorPermissionNames = $actor->getAllPermissions()->pluck('name');
-
-            abort_if($rolePermissionNames->diff($actorPermissionNames)->isNotEmpty(), 403);
+            abort_unless($roleToAssign->isAssignableBy($actor), 403);
         }
 
         if ($this->password !== '') {

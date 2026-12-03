@@ -44,9 +44,7 @@ class StoreRoleAndPermissionForm extends Form
             throw new RuntimeException('Authenticated user is not available.');
         }
 
-        $assignablePermissions = $user->getAllPermissions()->pluck('name');
-
-        abort_if(collect($validated['permissions'])->diff($assignablePermissions)->isNotEmpty(), 403);
+        abort_unless(Role::canAssignPermissions($user, $validated['permissions']), 403);
 
         /** @var Role $role */
         $role = Role::query()->create([

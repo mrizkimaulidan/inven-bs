@@ -2,6 +2,7 @@
 
 use App\Livewire\Forms\StoreUserForm;
 use App\Models\Role;
+use App\Models\User;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
@@ -24,12 +25,16 @@ new class extends Component
     #[Computed]
     public function roles(): Collection
     {
-        $permissionNames = auth()->user()?->getAllPermissions()->pluck('name') ?? collect();
+        $user = auth()->user();
+
+        if (! $user instanceof User) {
+            return new Collection;
+        }
 
         return Role::query()
             ->with('permissions')
             ->get()
-            ->filter(static fn (Role $role): bool => $role->permissions->pluck('name')->diff($permissionNames)->isEmpty())
+            ->filter(static fn (Role $role): bool => $role->isAssignableBy($user))
             ->values();
     }
 

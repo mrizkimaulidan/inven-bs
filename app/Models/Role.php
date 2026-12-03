@@ -44,6 +44,32 @@ class Role extends SpatieRole
     protected string $logName = 'role';
 
     /**
+     * Determine whether the actor may receive this role.
+     */
+    public function isAssignableBy(User $actor): bool
+    {
+        return $this->permissions->pluck('name')
+            ->diff($actor->getAllPermissions()->pluck('name'))
+            ->isEmpty();
+    }
+
+    /**
+     * Determine whether the actor may assign the requested permissions.
+     *
+     * @param  array<int, string>  $permissionNames
+     */
+    public static function canAssignPermissions(User $actor, array $permissionNames, ?self $existingRole = null): bool
+    {
+        $assignablePermissions = $actor->getAllPermissions()->pluck('name');
+
+        if ($existingRole !== null) {
+            $assignablePermissions = $assignablePermissions->merge($existingRole->permissions()->pluck('name'));
+        }
+
+        return collect($permissionNames)->diff($assignablePermissions)->isEmpty();
+    }
+
+    /**
      * Synchronize the role's permissions and record any changes in the audit log.
      *
      * @param  array<int, string|int|PermissionContract|BackedEnum>  $permissions

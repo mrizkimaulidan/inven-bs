@@ -10,6 +10,7 @@
     $modalQrCode = $modalParams['qrcode'] ?? null;
     $selectedRecords = $this->selectedRecords;
     $selectedNames = $selectedRecords->pluck('name')->all();
+    $selectedIds = array_map('strval', $selectedRecords->modelKeys());
     $selectedKeys = implode('-', $selectedRecords->modelKeys());
 
     $categories = [
@@ -49,6 +50,16 @@
                 resource-label="barang"
                 :records="$selectedNames"
                 wire:key="modal-bulk-destroy-{{ $selectedKeys !== '' ? $selectedKeys : 'empty' }}"
+            />
+        @endteleport
+    @endif
+
+    @if ($activeModal === 'bulk-update')
+        @teleport('body')
+            <livewire:pages::commodities.bulk-update
+                :records="$selectedNames"
+                :commodity-ids="$selectedIds"
+                wire:key="modal-bulk-update-{{ $selectedKeys !== '' ? $selectedKeys : 'empty' }}"
             />
         @endteleport
     @endif
@@ -109,6 +120,17 @@
                             label="Ekspor"
                             variant="primary"
                             class="mr-2 mb-2"
+                        />
+                    @endcan
+
+                    @can('ubah barang')
+                        <x-button
+                            wire:click="$dispatch('showBulkUpdateModal')"
+                            icon="fa-edit"
+                            label="Ubah Terpilih"
+                            class="mr-2 mb-2"
+                            variant="warning"
+                            :disabled="empty($selected)"
                         />
                     @endcan
 

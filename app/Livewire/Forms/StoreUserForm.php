@@ -55,7 +55,13 @@ class StoreUserForm extends Form
 
         /** @var Role $role */
         $role = Role::query()->with('permissions')->findOrFail($validated['role_id']);
-        $this->ensureRoleIsAssignable($role);
+        $actor = auth()->user();
+
+        if (! $actor instanceof User) {
+            throw new RuntimeException('Authenticated user is not available.');
+        }
+
+        abort_unless($role->isAssignableBy($actor), 403);
 
         /** @var User $user */
         $user = User::query()->create([
@@ -67,23 +73,6 @@ class StoreUserForm extends Form
         $user->syncRoleWithLog($role);
 
         return $user;
-    }
-
-    /**
-     * Ensure the authenticated user holds every permission granted by the target role.
-     */
-    private function ensureRoleIsAssignable(Role $role): void
-    {
-        $actor = auth()->user();
-
-        if (! $actor instanceof User) {
-            throw new RuntimeException('Authenticated user is not available.');
-        }
-
-        $rolePermissionNames = $role->permissions->pluck('name');
-        $actorPermissionNames = $actor->getAllPermissions()->pluck('name');
-
-        abort_if($rolePermissionNames->diff($actorPermissionNames)->isNotEmpty(), 403);
     }
 
     /**

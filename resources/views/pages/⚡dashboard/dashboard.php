@@ -10,7 +10,17 @@ use Livewire\Component;
 
 new #[Title('Beranda')] class extends Component
 {
+    protected InventoryDashboardService $dashboardService;
+
     public DashboardFilterForm $filters;
+
+    /**
+     * Resolve transient collaborators for each Livewire request.
+     */
+    public function boot(InventoryDashboardService $dashboardService): void
+    {
+        $this->dashboardService = $dashboardService;
+    }
 
     /**
      * Build dashboard filter options and summary payload.
@@ -23,11 +33,9 @@ new #[Title('Beranda')] class extends Component
         $this->resetValidation('dashboard');
 
         try {
-            $service = app(InventoryDashboardService::class);
-
             return [
-                'filterOptions' => $service->getFilterOptions(),
-                'dashboard' => $service->getDashboardData($this->filters->values()),
+                'filterOptions' => $this->dashboardService->getFilterOptions(),
+                'dashboard' => $this->dashboardService->getDashboardData($this->filters->values()),
             ];
         } catch (QueryException $exception) {
             report($exception);
@@ -78,11 +86,7 @@ new #[Title('Beranda')] class extends Component
      */
     public function conditionVariant(CommodityCondition $condition): string
     {
-        return match ($condition) {
-            CommodityCondition::GOOD => 'success',
-            CommodityCondition::POOR => 'warning',
-            CommodityCondition::HEAVILY_DAMAGED => 'danger',
-        };
+        return $condition->variant();
     }
 
     /**

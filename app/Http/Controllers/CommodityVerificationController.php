@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\CommodityCondition;
 use App\Models\Commodity;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Response;
@@ -38,36 +37,12 @@ class CommodityVerificationController extends Controller
             ], 404);
         }
 
-        $conditionStyle = $this->conditionStyle($commodity->condition);
+        $conditionStyle = $commodity->condition?->style() ?? [
+            'icon' => 'fa-question-circle',
+            'badge' => 'badge-secondary',
+            'label' => 'Tidak Diketahui',
+        ];
 
         return view('verifications.commodity', compact('commodity', 'conditionStyle'));
-    }
-
-    /**
-     * Resolve the icon and badge styling for the given commodity condition.
-     *
-     * @return array{icon: string, badge: string, label?: string}
-     */
-    private function conditionStyle(?CommodityCondition $condition): array
-    {
-        return match ($condition) {
-            CommodityCondition::GOOD => [
-                'icon' => 'fa-check-circle',
-                'badge' => 'badge-success',
-            ],
-            CommodityCondition::POOR => [
-                'icon' => 'fa-exclamation-circle',
-                'badge' => 'badge-warning',
-            ],
-            CommodityCondition::HEAVILY_DAMAGED => [
-                'icon' => 'fa-circle-xmark',
-                'badge' => 'badge-danger',
-            ],
-            null => [
-                'icon' => 'fa-question-circle',
-                'badge' => 'badge-secondary',
-                'label' => 'Tidak Diketahui',
-            ],
-        };
     }
 }

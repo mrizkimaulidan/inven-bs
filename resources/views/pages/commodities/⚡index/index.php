@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -68,7 +69,7 @@ new #[Title('Halaman Daftar Barang')] class extends Component
     #[Computed]
     public function commodityFundingSources(): Collection
     {
-        return CommodityFundingSource::orderBy('name')->get();
+        return CommodityFundingSource::query()->orderBy('name')->get();
     }
 
     /**
@@ -79,7 +80,7 @@ new #[Title('Halaman Daftar Barang')] class extends Component
     #[Computed]
     public function materials(): Collection
     {
-        return Material::orderBy('name')->get();
+        return Material::query()->orderBy('name')->get();
     }
 
     /**
@@ -90,7 +91,7 @@ new #[Title('Halaman Daftar Barang')] class extends Component
     #[Computed]
     public function brands(): Collection
     {
-        return Brand::orderBy('name')->get();
+        return Brand::query()->orderBy('name')->get();
     }
 
     /**
@@ -101,7 +102,7 @@ new #[Title('Halaman Daftar Barang')] class extends Component
     #[Computed]
     public function commodityLocations(): Collection
     {
-        return CommodityLocation::orderBy('name')->get();
+        return CommodityLocation::query()->orderBy('name')->get();
     }
 
     /**
@@ -127,7 +128,7 @@ new #[Title('Halaman Daftar Barang')] class extends Component
     #[Computed]
     public function createdBy(): Collection
     {
-        return User::orderBy('name')->get();
+        return User::query()->orderBy('name')->get();
     }
 
     /**
@@ -208,20 +209,7 @@ new #[Title('Halaman Daftar Barang')] class extends Component
      */
     public function conditionStyle(CommodityCondition $condition): array
     {
-        return match ($condition) {
-            CommodityCondition::GOOD => [
-                'icon' => 'fa-check-circle',
-                'badge' => 'badge-success',
-            ],
-            CommodityCondition::POOR => [
-                'icon' => 'fa-exclamation-circle',
-                'badge' => 'badge-warning',
-            ],
-            CommodityCondition::HEAVILY_DAMAGED => [
-                'icon' => 'fa-circle-xmark',
-                'badge' => 'badge-danger',
-            ],
-        };
+        return $condition->style();
     }
 
     /**
@@ -239,7 +227,7 @@ new #[Title('Halaman Daftar Barang')] class extends Component
     }
 
     /**
-     * The name of the computed property used by WithBulkDelete.
+     * The name of the computed property used by bulk traits.
      */
     protected function bulkPaginatorName(): string
     {
@@ -247,7 +235,17 @@ new #[Title('Halaman Daftar Barang')] class extends Component
     }
 
     /**
-     * Get the destination after a successful bulk delete.
+     * Get the model class used by bulk traits.
+     *
+     * @return class-string<Commodity>
+     */
+    protected function bulkModelClass(): string
+    {
+        return Commodity::class;
+    }
+
+    /**
+     * Get the destination after a successful bulk operation.
      */
     protected function bulkRedirectPath(): ?string
     {
@@ -255,11 +253,27 @@ new #[Title('Halaman Daftar Barang')] class extends Component
     }
 
     /**
-     * Get the permission module name used by bulk delete actions.
+     * Get the permission module name used by bulk actions.
      */
     protected function bulkPermissionModule(): string
     {
         return 'barang';
+    }
+
+    /**
+     * Open the commodity bulk-update modal for records on the current page.
+     */
+    #[On('showBulkUpdateModal')]
+    public function showBulkUpdateModal(): void
+    {
+        $this->authorizeModuleAction('ubah', 'barang');
+        $this->selected = array_values(array_intersect($this->selected, $this->bulkPageIds()));
+
+        if ($this->selected === []) {
+            return;
+        }
+
+        $this->showModal('bulk-update');
     }
 
     /**

@@ -42,6 +42,35 @@ enum CommodityCondition: int
     }
 
     /**
+     * Get the icon and badge classes used to display the condition.
+     *
+     * @return array{icon: string, badge: string, label: string}
+     */
+    public function style(): array
+    {
+        return [
+            ...match ($this) {
+                self::GOOD => ['icon' => 'fa-check-circle', 'badge' => 'badge-success'],
+                self::POOR => ['icon' => 'fa-exclamation-circle', 'badge' => 'badge-warning'],
+                self::HEAVILY_DAMAGED => ['icon' => 'fa-circle-xmark', 'badge' => 'badge-danger'],
+            },
+            'label' => $this->label(),
+        ];
+    }
+
+    /**
+     * Get the Bootstrap badge variant for the condition.
+     */
+    public function variant(): string
+    {
+        return match ($this) {
+            self::GOOD => 'success',
+            self::POOR => 'warning',
+            self::HEAVILY_DAMAGED => 'danger',
+        };
+    }
+
+    /**
      * Resolve the enum case from its human-readable label.
      */
     public static function fromLabel(string $label): ?self

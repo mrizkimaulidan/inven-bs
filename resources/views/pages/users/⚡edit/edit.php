@@ -1,11 +1,11 @@
 <?php
 
 use App\Livewire\Forms\UpdateUserForm;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
-use Spatie\Permission\Models\Role;
 
 /**
  * Load the user and available roles, then save account changes.
@@ -25,14 +25,17 @@ new class extends Component
     #[Computed]
     public function roles(): Collection
     {
-        $permissionNames = auth()->user()?->getAllPermissions()->pluck('name') ?? collect();
+        $user = auth()->user();
         $currentRoleId = $this->form->user?->roles()->value('roles.id');
+
+        if (! $user instanceof User) {
+            return new Collection;
+        }
 
         return Role::query()
             ->with('permissions')
             ->get()
-            ->filter(static fn (Role $role): bool => $role->id === $currentRoleId
-                || $role->permissions->pluck('name')->diff($permissionNames)->isEmpty())
+            ->filter(static fn (Role $role): bool => $role->id === $currentRoleId || $role->isAssignableBy($user))
             ->values();
     }
 

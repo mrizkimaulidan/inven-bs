@@ -51,6 +51,7 @@ trait WithModal
             'import' => 'impor',
             'export' => 'ekspor',
             'bulk-destroy' => 'hapus',
+            'bulk-update' => 'ubah',
             default => abort(404),
         };
 

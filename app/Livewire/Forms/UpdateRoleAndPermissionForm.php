@@ -54,11 +54,7 @@ class UpdateRoleAndPermissionForm extends Form
         $this->name = trim($this->name);
         $validated = $this->validate();
 
-        $assignablePermissions = $actor->getAllPermissions()
-            ->pluck('name')
-            ->merge($this->role->permissions()->pluck('name'));
-
-        abort_if(collect($validated['permissions'])->diff($assignablePermissions)->isNotEmpty(), 403);
+        abort_unless(Role::canAssignPermissions($actor, $validated['permissions'], $this->role), 403);
 
         $this->role->update([
             'name' => $validated['name'],
