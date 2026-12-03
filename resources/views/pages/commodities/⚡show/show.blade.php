@@ -2,7 +2,7 @@
     $style = $this->conditionStyle;
     $imagePath = $commodity?->image;
     $hasStoredImage = filled($imagePath) && Storage::disk('public')->exists($imagePath);
-    $hasPublicImage = filled($imagePath) && file_exists(public_path($imagePath));
+    $hasPublicImage = ! $hasStoredImage && filled($imagePath) && file_exists(public_path($imagePath));
     $imageUrl = $hasStoredImage
         ? Storage::url($imagePath)
         : ($hasPublicImage ? asset($imagePath) : 'https://placehold.co/96x72?text=No+Picture');

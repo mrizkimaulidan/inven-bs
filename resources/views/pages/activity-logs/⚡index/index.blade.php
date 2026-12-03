@@ -2,6 +2,7 @@
     $logs = $this->activityLogs;
     $showDetailModal = $activeModal === 'show' && filled($modalParams['id'] ?? null);
     $detailLogId = $modalParams['id'] ?? null;
+    $canViewDetails = Illuminate\Support\Facades\Gate::allows('detail log aktivitas');
 @endphp
 
 <div>
@@ -66,7 +67,7 @@
 
                         <td class="py-3 align-middle">
                             <div class="mb-1">
-                                <x-badge :label="$eventLabel" variant="info" />
+                                <span class="badge badge-info">{{ $eventLabel }}</span>
                             </div>
                             <div class="text-dark">{{ $log->description ?? '-' }}</div>
                         </td>
@@ -77,19 +78,19 @@
 
                         <td class="text-center align-middle">
                             <div class="btn-group table-action-group" role="group" aria-label="Aksi log aktivitas">
-                                @can('detail log aktivitas')
-                                    <x-button
-                                        label=""
-                                        icon="fa-search"
-                                        variant="info"
-                                        class="btn-sm"
+                                @if ($canViewDetails)
+                                    <button
+                                        type="button"
+                                        class="btn btn-info btn-icon btn-sm"
                                         wire:click="$dispatch('showModal', {modalName: 'show', params: {id: {{ $log->id }}}})"
                                         aria-label="Detail log aktivitas"
                                         data-toggle="tooltip"
                                         data-placement="top"
                                         title="Detail"
-                                    />
-                                @endcan
+                                    >
+                                        <i class="fas fa-search" aria-hidden="true"></i>
+                                    </button>
+                                @endif
                             </div>
                         </td>
                     </tr>

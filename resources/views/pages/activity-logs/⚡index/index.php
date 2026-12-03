@@ -40,12 +40,21 @@ new #[Title('Halaman Daftar Log Aktivitas')] class extends Component
         $keyword = trim($this->search);
 
         return AuditLog::query()
-            ->with('causer')
+            ->select(['id', 'event', 'description', 'causer_id', 'causer_type', 'ip_address', 'created_at'])
+            ->with('causer:id,name,email')
             ->when($keyword !== '', static function (Builder $query) use ($keyword): void {
                 $query->search($keyword);
             })
             ->latest()
             ->paginate($perPage);
+    }
+
+    /**
+     * The name of the computed property used by WithBulkDelete.
+     */
+    protected function bulkPaginatorName(): string
+    {
+        return 'activityLogs';
     }
 
     /**

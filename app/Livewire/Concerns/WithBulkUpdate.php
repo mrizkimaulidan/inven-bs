@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Concerns;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\On;
@@ -91,9 +92,26 @@ trait WithBulkUpdate
             return;
         }
 
-        $updatedCount = $this->bulkModel()::query()
-            ->whereIn('id', $selectedRecordIds)
-            ->update([$column => $validated[$column]]);
+        $modelClass = $this->bulkModel();
+
+        if (method_exists($modelClass, 'getLoggableAttributes')) {
+            $updatedCount = DB::transaction(function () use ($modelClass, $selectedRecordIds, $column, $validated): int {
+                $records = $modelClass::query()
+                    ->whereIn('id', $selectedRecordIds)
+                    ->get();
+
+                foreach ($records as $record) {
+                    $record->setAttribute($column, $validated[$column]);
+                    $record->save();
+                }
+
+                return $records->count();
+            });
+        } else {
+            $updatedCount = $modelClass::query()
+                ->whereIn('id', $selectedRecordIds)
+                ->update([$column => $validated[$column]]);
+        }
 
         $this->resetSelection();
         $this->closeModal();

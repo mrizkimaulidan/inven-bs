@@ -54,7 +54,9 @@ new #[Title('Halaman Daftar Pengguna')] class extends Component
         $perPage = max(1, $this->perPage);
         $keyword = trim($this->search);
 
-        $query = User::query()->with('roles');
+        $query = User::query()
+            ->select(['id', 'name', 'email', 'created_at'])
+            ->with('roles:id,name');
 
         $query->when($keyword !== '', static function (Builder $query) use ($keyword): void {
             $query->search($keyword);
@@ -73,7 +75,7 @@ new #[Title('Halaman Daftar Pengguna')] class extends Component
     #[Computed]
     public function roles(): Collection
     {
-        return Role::query()->orderBy('name')->get();
+        return Role::query()->orderBy('name')->get(['id', 'name']);
     }
 
     /**

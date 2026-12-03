@@ -3,6 +3,11 @@
     $selectedRecords = $this->selectedRecords;
     $selectedNames = $selectedRecords->pluck('name')->all();
     $selectedKeys = implode('-', $selectedRecords->modelKeys());
+    $canExport = Illuminate\Support\Facades\Gate::allows('ekspor peran');
+    $canDelete = Illuminate\Support\Facades\Gate::allows('hapus peran');
+    $canPrint = Illuminate\Support\Facades\Gate::allows('print peran');
+    $canCreate = Illuminate\Support\Facades\Gate::allows('tambah peran');
+    $canUpdate = Illuminate\Support\Facades\Gate::allows('ubah peran');
 @endphp
 
 <div>
@@ -26,7 +31,7 @@
         <x-slot:toolbar>
             <div class="d-flex justify-content-between align-items-center flex-wrap">
                 <div class="d-flex flex-wrap">
-                    @can('ekspor peran')
+                    @if ($canExport)
                         <x-button
                             wire:click="$dispatch('showModal', {modalName: 'export'})"
                             icon="fa-file-export"
@@ -34,9 +39,9 @@
                             variant="primary"
                             class="mr-2 mb-2"
                         />
-                    @endcan
+                    @endif
 
-                    @can('hapus peran')
+                    @if ($canDelete)
                         <x-button
                             wire:click="$dispatch('showBulkDeleteConfirmationModal')"
                             icon="fa-trash-alt"
@@ -45,9 +50,9 @@
                             variant="danger"
                             :disabled="empty($selected)"
                         />
-                    @endcan
+                    @endif
 
-                    @can('print peran')
+                    @if ($canPrint)
                         <a
                             href="{{ route('peran-dan-hak-akses.pdf') }}"
                             class="btn btn-secondary mr-2 mb-2"
@@ -58,7 +63,7 @@
                             <i class="fas fa-print" aria-hidden="true"></i>
                             Cetak
                         </a>
-                    @endcan
+                    @endif
 
                     <x-button
                         wire:click="$refresh"
@@ -73,7 +78,7 @@
                     />
                 </div>
 
-                @can('tambah peran')
+                @if ($canCreate)
                     <a
                         wire:navigate
                         href="{{ route('peran-dan-hak-akses.create') }}"
@@ -82,7 +87,7 @@
                         <i class="fas fa-plus-circle" aria-hidden="true"></i>
                         Tambah Data
                     </a>
-                @endcan
+                @endif
             </div>
         </x-slot:toolbar>
 
@@ -134,24 +139,18 @@
                             <div class="font-weight-bold mb-2">{{ $role->name ?? '-' }}</div>
 
                             <div class="d-flex align-items-center flex-wrap">
-                                <x-badge
-                                    :label="'Hak Akses: '.$permissionsCount"
-                                    icon="fa-key"
-                                    variant="primary"
-                                    class="mr-1 mb-1"
-                                />
-                                <x-badge
-                                    :label="'Pengguna: '.$usersCount"
-                                    icon="fa-users"
-                                    variant="info"
-                                    class="mb-1"
-                                />
+                                <span class="badge badge-primary mr-1 mb-1">
+                                    <i class="fas fa-key mr-1" aria-hidden="true"></i>Hak Akses: {{ $permissionsCount }}
+                                </span>
+                                <span class="badge badge-info mb-1">
+                                    <i class="fas fa-users mr-1" aria-hidden="true"></i>Pengguna: {{ $usersCount }}
+                                </span>
                             </div>
                         </td>
 
                         <td class="text-center align-middle">
                             <div class="btn-group table-action-group" role="group" aria-label="Aksi peran">
-                                @can('ubah peran')
+                                @if ($canUpdate)
                                     <a
                                         wire:navigate
                                         href="{{ route('peran-dan-hak-akses.edit', $role) }}"
@@ -163,14 +162,12 @@
                                     >
                                         <i class="fas fa-edit" aria-hidden="true"></i>
                                     </a>
-                                @endcan
+                                @endif
 
-                                @can('hapus peran')
-                                    <x-button
-                                        label=""
-                                        icon="fa-trash"
-                                        variant="danger"
-                                        class="btn-sm"
+                                @if ($canDelete)
+                                    <button
+                                        type="button"
+                                        class="btn btn-danger btn-icon btn-sm"
                                         wire:click="destroy({{ $role->id }})"
                                         wire:confirm="Yakin ingin menghapus peran '{{ $role->name }}'?"
                                         wire:loading.attr="disabled"
@@ -179,8 +176,10 @@
                                         data-toggle="tooltip"
                                         data-placement="top"
                                         title="Hapus"
-                                    />
-                                @endcan
+                                    >
+                                        <i class="fas fa-trash" aria-hidden="true"></i>
+                                    </button>
+                                @endif
                             </div>
                         </td>
                     </tr>

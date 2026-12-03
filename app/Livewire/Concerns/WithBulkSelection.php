@@ -91,11 +91,10 @@ trait WithBulkSelection
      */
     protected function bulkPageIds(): array
     {
-        return $this->bulkPaginator()
-            ->pluck('id')
-            ->map(static fn (mixed $recordId): string => (string) $recordId)
-            ->values()
-            ->all();
+        return array_map(
+            static fn (mixed $recordId): string => (string) $recordId,
+            $this->bulkPaginator()->getCollection()->modelKeys(),
+        );
     }
 
     /**
@@ -106,6 +105,10 @@ trait WithBulkSelection
     #[Computed]
     public function selectedRecords(): Collection
     {
+        if ($this->selected === []) {
+            return new Collection;
+        }
+
         $selectedRecordIds = array_intersect($this->selected, $this->bulkPageIds());
 
         if ($selectedRecordIds === []) {

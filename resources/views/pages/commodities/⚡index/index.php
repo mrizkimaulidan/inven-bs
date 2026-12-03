@@ -69,7 +69,7 @@ new #[Title('Halaman Daftar Barang')] class extends Component
     #[Computed]
     public function commodityFundingSources(): Collection
     {
-        return CommodityFundingSource::query()->orderBy('name')->get();
+        return CommodityFundingSource::query()->orderBy('name')->get(['id', 'name']);
     }
 
     /**
@@ -80,7 +80,7 @@ new #[Title('Halaman Daftar Barang')] class extends Component
     #[Computed]
     public function materials(): Collection
     {
-        return Material::query()->orderBy('name')->get();
+        return Material::query()->orderBy('name')->get(['id', 'name']);
     }
 
     /**
@@ -91,7 +91,7 @@ new #[Title('Halaman Daftar Barang')] class extends Component
     #[Computed]
     public function brands(): Collection
     {
-        return Brand::query()->orderBy('name')->get();
+        return Brand::query()->orderBy('name')->get(['id', 'name']);
     }
 
     /**
@@ -102,7 +102,7 @@ new #[Title('Halaman Daftar Barang')] class extends Component
     #[Computed]
     public function commodityLocations(): Collection
     {
-        return CommodityLocation::query()->orderBy('name')->get();
+        return CommodityLocation::query()->orderBy('name')->get(['id', 'name']);
     }
 
     /**
@@ -128,7 +128,7 @@ new #[Title('Halaman Daftar Barang')] class extends Component
     #[Computed]
     public function createdBy(): Collection
     {
-        return User::query()->orderBy('name')->get();
+        return User::query()->orderBy('name')->get(['id', 'name']);
     }
 
     /**
@@ -175,7 +175,29 @@ new #[Title('Halaman Daftar Barang')] class extends Component
         $perPage = max(1, $this->perPage);
         $keyword = trim($this->search);
 
-        $query = Commodity::query()->with(['commodityFundingSource', 'commodityLocation', 'brand', 'material']);
+        $query = Commodity::query()
+            ->select([
+                'id',
+                'commodity_funding_source_id',
+                'commodity_location_id',
+                'brand_id',
+                'material_id',
+                'item_code',
+                'name',
+                'image',
+                'purchase_year',
+                'condition',
+                'quantity',
+                'total_price',
+                'unit_price',
+                'qr_code',
+            ])
+            ->with([
+                'commodityFundingSource:id,name',
+                'commodityLocation:id,name',
+                'brand:id,name',
+                'material:id,name',
+            ]);
 
         $query->when($keyword !== '', static function (Builder $query) use ($keyword): void {
             $query->search($keyword);
@@ -194,11 +216,19 @@ new #[Title('Halaman Daftar Barang')] class extends Component
     #[Computed]
     public function conditionCounts(): array
     {
+        $counts = Commodity::query()
+            ->toBase()
+            ->selectRaw('COUNT(*) AS total')
+            ->selectRaw('COUNT(CASE WHEN `condition` = ? THEN 1 END) AS good', [CommodityCondition::GOOD->value])
+            ->selectRaw('COUNT(CASE WHEN `condition` = ? THEN 1 END) AS poor', [CommodityCondition::POOR->value])
+            ->selectRaw('COUNT(CASE WHEN `condition` = ? THEN 1 END) AS heavily_damaged', [CommodityCondition::HEAVILY_DAMAGED->value])
+            ->first();
+
         return [
-            'total' => (int) Commodity::count(),
-            'good' => (int) Commodity::where('condition', CommodityCondition::GOOD)->count(),
-            'poor' => (int) Commodity::where('condition', CommodityCondition::POOR)->count(),
-            'heavily_damaged' => (int) Commodity::where('condition', CommodityCondition::HEAVILY_DAMAGED)->count(),
+            'total' => (int) $counts->total,
+            'good' => (int) $counts->good,
+            'poor' => (int) $counts->poor,
+            'heavily_damaged' => (int) $counts->heavily_damaged,
         ];
     }
 

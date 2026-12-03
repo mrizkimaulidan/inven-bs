@@ -12,6 +12,16 @@
     $selectedNames = $selectedRecords->pluck('name')->all();
     $selectedIds = array_map('strval', $selectedRecords->modelKeys());
     $selectedKeys = implode('-', $selectedRecords->modelKeys());
+    $canImport = Illuminate\Support\Facades\Gate::allows('impor barang');
+    $canExport = Illuminate\Support\Facades\Gate::allows('ekspor barang');
+    $canUpdate = Illuminate\Support\Facades\Gate::allows('ubah barang');
+    $canDelete = Illuminate\Support\Facades\Gate::allows('hapus barang');
+    $canPrint = Illuminate\Support\Facades\Gate::allows('print barang');
+    $canCreate = Illuminate\Support\Facades\Gate::allows('tambah barang');
+    $canViewDetails = Illuminate\Support\Facades\Gate::allows('detail barang');
+    $conditionStyles = [];
+    $formattedQuantities = [];
+    $formattedPrices = [];
 
     $categories = [
         'elektronik' => 'Elektronik',
@@ -103,7 +113,7 @@
         <x-slot:toolbar>
             <div class="d-flex justify-content-between align-items-center flex-wrap pb-3">
                 <div class="d-flex flex-wrap">
-                    @can('impor barang')
+                    @if ($canImport)
                         <x-button
                             wire:click="$dispatch('showModal', {modalName: 'import'})"
                             icon="fa-file-import"
@@ -111,9 +121,9 @@
                             variant="success"
                             class="mr-2 mb-2"
                         />
-                    @endcan
+                    @endif
 
-                    @can('ekspor barang')
+                    @if ($canExport)
                         <x-button
                             wire:click="$dispatch('showModal', {modalName: 'export'})"
                             icon="fa-file-export"
@@ -121,9 +131,9 @@
                             variant="primary"
                             class="mr-2 mb-2"
                         />
-                    @endcan
+                    @endif
 
-                    @can('ubah barang')
+                    @if ($canUpdate)
                         <x-button
                             wire:click="$dispatch('showBulkUpdateModal')"
                             icon="fa-edit"
@@ -132,9 +142,9 @@
                             variant="warning"
                             :disabled="empty($selected)"
                         />
-                    @endcan
+                    @endif
 
-                    @can('hapus barang')
+                    @if ($canDelete)
                         <x-button
                             wire:click="$dispatch('showBulkDeleteConfirmationModal')"
                             icon="fa-trash-alt"
@@ -143,9 +153,9 @@
                             variant="danger"
                             :disabled="empty($selected)"
                         />
-                    @endcan
+                    @endif
 
-                    @can('print barang')
+                    @if ($canPrint)
                         <a
                             href="{{ route('barang.pdf.all') }}"
                             class="btn btn-secondary mr-2 mb-2"
@@ -156,7 +166,7 @@
                             <i class="fas fa-print mr-1" aria-hidden="true"></i>
                             Cetak
                         </a>
-                    @endcan
+                    @endif
 
                     <x-button
                         wire:click="$refresh"
@@ -171,12 +181,12 @@
                     />
                 </div>
 
-                @can('tambah barang')
+                @if ($canCreate)
                     <a wire:navigate href="{{ route('barang.create') }}" class="btn btn-primary mb-2">
                         <i class="fas fa-plus-circle mr-1" aria-hidden="true"></i>
                         Tambah Data
                     </a>
-                @endcan
+                @endif
             </div>
         </x-slot:toolbar>
 
@@ -403,7 +413,7 @@
                     @php
                         $imagePath = $commodity->image;
                         $hasStoredImage = filled($imagePath) && Storage::disk('public')->exists($imagePath);
-                        $hasPublicImage = filled($imagePath) && file_exists(public_path($imagePath));
+                        $hasPublicImage = ! $hasStoredImage && filled($imagePath) && file_exists(public_path($imagePath));
                         $imageUrl = $hasStoredImage
                             ? Storage::url($imagePath)
                             : ($hasPublicImage ? asset($imagePath) : 'https://placehold.co/96x72?text=No+Picture');
@@ -413,11 +423,17 @@
                         $totalPrice = is_numeric($commodity->total_price ?? null)
                             ? (float) $commodity->total_price
                             : ($quantity * $unitPrice);
+                        $quantityLabel = $formattedQuantities[$quantity] ??= number_format($quantity, 0, ',', '.');
+                        $totalPriceKey = 'total-'.$totalPrice;
+                        $unitPriceKey = 'unit-'.$unitPrice;
+                        $totalPriceLabel = $formattedPrices[$totalPriceKey] ??= \Illuminate\Support\Number::currency($totalPrice, in: 'IDR', locale: 'id');
+                        $unitPriceLabel = $formattedPrices[$unitPriceKey] ??= \Illuminate\Support\Number::currency($unitPrice, in: 'IDR', locale: 'id');
 
-                        $conditionStyle = $commodity->condition !== null
-                            ? $this->conditionStyle($commodity->condition)
+                        $condition = $commodity->condition;
+                        $conditionStyle = $condition !== null
+                            ? ($conditionStyles[$condition->value] ??= $this->conditionStyle($condition))
                             : ['icon' => 'fa-circle-question', 'badge' => 'badge-secondary'];
-                        $conditionLabel = $commodity->condition?->label() ?? '-';
+                        $conditionLabel = $condition?->label() ?? '-';
                     @endphp
 
                     <tr wire:key="commodity-{{ $commodity->id }}">
@@ -442,41 +458,28 @@
                             <div class="font-weight-bold mb-2">{{ $commodity->name ?? '-' }}</div>
 
                             <div class="mb-2">
-                                <x-badge
-                                    :label="$commodity->commodityLocation?->name ?? '-'"
-                                    icon="fa-map-marker-alt"
-                                    variant="dark"
-                                />
+                                <span class="badge badge-dark">
+                                    <i class="fas fa-map-marker-alt mr-1" aria-hidden="true"></i>
+                                    {{ $commodity->commodityLocation?->name ?? '-' }}
+                                </span>
                             </div>
 
                             <div class="d-flex align-items-center mb-3 flex-wrap">
-                                <x-badge
-                                    :label="$commodity->item_code ?? '-'"
-                                    icon="fa-code"
-                                    variant="primary"
-                                    class="mr-2 mb-1"
-                                />
+                                <span class="badge badge-primary mr-2 mb-1">
+                                    <i class="fas fa-code mr-1" aria-hidden="true"></i>
+                                    {{ $commodity->item_code ?? '-' }}
+                                </span>
 
-                                <x-badge
-                                    :label="$commodity->commodityFundingSource?->name ?? '-'"
-                                    icon="fa-hand-holding"
-                                    variant="primary"
-                                    class="mb-1"
-                                />
+                                <span class="badge badge-primary mb-1">
+                                    <i class="fas fa-hand-holding mr-1" aria-hidden="true"></i>
+                                    {{ $commodity->commodityFundingSource?->name ?? '-' }}
+                                </span>
                             </div>
                         </td>
 
                         <td class="align-middle">
-                            <x-badge
-                                :label="$commodity->material?->name ?? '-'"
-                                variant="light"
-                                class="d-block mb-2 py-1"
-                            />
-                            <x-badge
-                                :label="$commodity->brand?->name ?? '-'"
-                                variant="light"
-                                class="d-block mb-2 py-1"
-                            />
+                            <span class="badge badge-light d-block mb-2 py-1">{{ $commodity->material?->name ?? '-' }}</span>
+                            <span class="badge badge-light d-block mb-2 py-1">{{ $commodity->brand?->name ?? '-' }}</span>
                         </td>
 
                         <td class="text-center align-middle">
@@ -493,26 +496,20 @@
                         </td>
 
                         <td class="text-center align-middle">
-                            <x-badge
-                                :label="$commodity->purchase_year ?? '-'"
-                                icon="fa-calendar-alt"
-                                variant="light"
-                                class="d-block"
-                            />
+                            <span class="badge badge-light d-block">
+                                <i class="fas fa-calendar-alt mr-1" aria-hidden="true"></i>
+                                {{ $commodity->purchase_year ?? '-' }}
+                            </span>
                         </td>
 
                         <td class="text-center align-middle">
-                            <span class="font-weight-bold">{{ number_format($quantity, 0, ',', '.') }}</span>
+                            <span class="font-weight-bold">{{ $quantityLabel }}</span>
                         </td>
 
                         <td class="text-right align-middle">
-                            <div class="font-weight-bold text-primary">
-                                {{ \Illuminate\Support\Number::currency($totalPrice, in: 'IDR', locale: 'id') }}
-                            </div>
+                            <div class="font-weight-bold text-primary">{{ $totalPriceLabel }}</div>
                             @if ($quantity > 1)
-                                <small class="text-muted">
-                                    {{ $quantity }} &times; {{ \Illuminate\Support\Number::currency($unitPrice, in: 'IDR', locale: 'id') }}
-                                </small>
+                                <small class="text-muted"> {{ $quantity }} &times; {{ $unitPriceLabel }} </small>
                             @endif
                         </td>
 
@@ -526,7 +523,7 @@
                         <td class="text-center align-middle">
                             <div class="btn-group table-action-group" role="group" aria-label="Aksi barang">
                                 @if (filled($commodity->qr_code))
-                                    @can('detail barang')
+                                    @if ($canViewDetails)
                                         <button
                                             type="button"
                                             wire:click="$dispatch('showModal', {modalName: 'qrcode', params: {qrcode: @js($commodity->qr_code)}})"
@@ -538,9 +535,9 @@
                                         >
                                             <i class="fas fa-qrcode" aria-hidden="true"></i>
                                         </button>
-                                    @endcan
+                                    @endif
                                 @else
-                                    @can('ubah barang')
+                                    @if ($canUpdate)
                                         <button
                                             type="button"
                                             wire:click="generateQrCode({{ $commodity->id }})"
@@ -559,24 +556,24 @@
                                                 wire:target="generateQrCode({{ $commodity->id }})"
                                             ></i>
                                         </button>
-                                    @endcan
+                                    @endif
                                 @endif
 
-                                @can('detail barang')
-                                    <x-button
-                                        label=""
-                                        icon="fa-search"
-                                        variant="info"
-                                        class="btn-sm"
+                                @if ($canViewDetails)
+                                    <button
+                                        type="button"
+                                        class="btn btn-info btn-icon btn-sm"
                                         wire:click="$dispatch('showModal', {modalName: 'show', params: {id: {{ $commodity->id }}}})"
                                         aria-label="Detail barang"
                                         data-toggle="tooltip"
                                         data-placement="top"
                                         title="Detail"
-                                    />
-                                @endcan
+                                    >
+                                        <i class="fas fa-search" aria-hidden="true"></i>
+                                    </button>
+                                @endif
 
-                                @can('ubah barang')
+                                @if ($canUpdate)
                                     <a
                                         wire:navigate
                                         href="{{ route('barang.edit', $commodity) }}"
@@ -588,10 +585,10 @@
                                     >
                                         <i class="fas fa-edit" aria-hidden="true"></i>
                                     </a>
-                                @endcan
+                                @endif
 
                                 @if (filled($commodity->qr_code))
-                                    @can('print barang')
+                                    @if ($canPrint)
                                         <a
                                             href="{{ route('barang.pdf', $commodity->qr_code) }}"
                                             class="btn btn-sm btn-secondary"
@@ -604,15 +601,13 @@
                                         >
                                             <i class="fas fa-print" aria-hidden="true"></i>
                                         </a>
-                                    @endcan
+                                    @endif
                                 @endif
 
-                                @can('hapus barang')
-                                    <x-button
-                                        label=""
-                                        icon="fa-trash"
-                                        variant="danger"
-                                        class="btn-sm"
+                                @if ($canDelete)
+                                    <button
+                                        type="button"
+                                        class="btn btn-danger btn-icon btn-sm"
                                         wire:click="destroy({{ $commodity->id }})"
                                         wire:confirm="Yakin ingin menghapus barang '{{ $commodity->name }}'?"
                                         wire:loading.attr="disabled"
@@ -621,8 +616,10 @@
                                         data-toggle="tooltip"
                                         data-placement="top"
                                         title="Hapus"
-                                    />
-                                @endcan
+                                    >
+                                        <i class="fas fa-trash" aria-hidden="true"></i>
+                                    </button>
+                                @endif
                             </div>
                         </td>
                     </tr>

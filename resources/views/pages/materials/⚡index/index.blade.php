@@ -5,6 +5,13 @@
     $selectedRecords = $this->selectedRecords;
     $selectedNames = $selectedRecords->pluck('name')->all();
     $selectedKeys = implode('-', $selectedRecords->modelKeys());
+    $canImport = Illuminate\Support\Facades\Gate::allows('impor bahan');
+    $canExport = Illuminate\Support\Facades\Gate::allows('ekspor bahan');
+    $canDelete = Illuminate\Support\Facades\Gate::allows('hapus bahan');
+    $canPrint = Illuminate\Support\Facades\Gate::allows('print bahan');
+    $canCreate = Illuminate\Support\Facades\Gate::allows('tambah bahan');
+    $canViewDetails = Illuminate\Support\Facades\Gate::allows('detail bahan');
+    $canUpdate = Illuminate\Support\Facades\Gate::allows('ubah bahan');
 @endphp
 
 <div>
@@ -52,7 +59,7 @@
         <x-slot:toolbar>
             <div class="d-flex justify-content-between align-items-center flex-wrap">
                 <div class="d-flex flex-wrap">
-                    @can('impor bahan')
+                    @if ($canImport)
                         <x-button
                             wire:click="$dispatch('showModal', {modalName: 'import'})"
                             icon="fa-file-import"
@@ -60,9 +67,9 @@
                             variant="success"
                             class="mr-2 mb-2"
                         />
-                    @endcan
+                    @endif
 
-                    @can('ekspor bahan')
+                    @if ($canExport)
                         <x-button
                             wire:click="$dispatch('showModal', {modalName: 'export'})"
                             icon="fa-file-export"
@@ -70,9 +77,9 @@
                             variant="primary"
                             class="mr-2 mb-2"
                         />
-                    @endcan
+                    @endif
 
-                    @can('hapus bahan')
+                    @if ($canDelete)
                         <x-button
                             wire:click="$dispatch('showBulkDeleteConfirmationModal')"
                             icon="fa-trash-alt"
@@ -81,9 +88,9 @@
                             variant="danger"
                             :disabled="empty($selected)"
                         />
-                    @endcan
+                    @endif
 
-                    @can('print bahan')
+                    @if ($canPrint)
                         <a
                             href="{{ route('bahan.pdf') }}"
                             class="btn btn-secondary mr-2 mb-2"
@@ -94,7 +101,7 @@
                             <i class="fas fa-print" aria-hidden="true"></i>
                             Cetak
                         </a>
-                    @endcan
+                    @endif
 
                     <x-button
                         wire:click="$refresh"
@@ -109,7 +116,7 @@
                     />
                 </div>
 
-                @can('tambah bahan')
+                @if ($canCreate)
                     <x-button
                         wire:click="$dispatch('showModal', {modalName: 'create'})"
                         icon="fa-plus-circle"
@@ -117,7 +124,7 @@
                         variant="primary"
                         class="mb-2 ml-auto"
                     />
-                @endcan
+                @endif
             </div>
         </x-slot:toolbar>
 
@@ -171,67 +178,55 @@
                             <div class="font-weight-bold mb-2">{{ $material->name ?? '-' }}</div>
 
                             <div class="d-flex align-items-center flex-wrap">
-                                <x-badge
-                                    :label="$commoditiesCount"
-                                    icon="fa-boxes-alt"
-                                    variant="primary"
-                                    class="mr-1 mb-1"
-                                />
-
-                                <x-badge
-                                    :label="$goodCount"
-                                    icon="fa-check-circle"
-                                    variant="success"
-                                    class="text-dark mr-1 mb-1"
-                                />
-
-                                <x-badge
-                                    :label="$poorCount"
-                                    icon="fa-exclamation-circle"
-                                    variant="warning"
-                                    class="text-dark mr-1 mb-1"
-                                />
-
-                                <x-badge :label="$damagedCount" icon="fa-circle-xmark" variant="danger" class="mb-1" />
+                                <span class="badge badge-primary mr-1 mb-1">
+                                    <i class="fas fa-boxes-alt mr-1" aria-hidden="true"></i>{{ $commoditiesCount }}
+                                </span>
+                                <span class="badge badge-success text-dark mr-1 mb-1">
+                                    <i class="fas fa-check-circle mr-1" aria-hidden="true"></i>{{ $goodCount }}
+                                </span>
+                                <span class="badge badge-warning text-dark mr-1 mb-1">
+                                    <i class="fas fa-exclamation-circle mr-1" aria-hidden="true"></i>{{ $poorCount }}
+                                </span>
+                                <span class="badge badge-danger mb-1">
+                                    <i class="fas fa-circle-xmark mr-1" aria-hidden="true"></i>{{ $damagedCount }}
+                                </span>
                             </div>
                         </td>
 
                         <td class="text-center align-middle">
                             <div class="btn-group table-action-group" role="group" aria-label="Aksi bahan">
-                                @can('detail bahan')
-                                    <x-button
-                                        label=""
-                                        icon="fa-search"
-                                        variant="info"
-                                        class="btn-sm"
+                                @if ($canViewDetails)
+                                    <button
+                                        type="button"
+                                        class="btn btn-info btn-icon btn-sm"
                                         wire:click="$dispatch('showModal', {modalName: 'show', params: {id: {{ $material->id }}}})"
                                         aria-label="Detail bahan"
                                         data-toggle="tooltip"
                                         data-placement="top"
                                         title="Detail"
-                                    />
-                                @endcan
+                                    >
+                                        <i class="fas fa-search" aria-hidden="true"></i>
+                                    </button>
+                                @endif
 
-                                @can('ubah bahan')
-                                    <x-button
-                                        label=""
-                                        icon="fa-edit"
-                                        variant="success"
-                                        class="btn-sm"
+                                @if ($canUpdate)
+                                    <button
+                                        type="button"
+                                        class="btn btn-success btn-icon btn-sm"
                                         wire:click="$dispatch('showModal', {modalName: 'edit', params: {id: {{ $material->id }}}})"
                                         aria-label="Ubah bahan"
                                         data-toggle="tooltip"
                                         data-placement="top"
                                         title="Ubah"
-                                    />
-                                @endcan
+                                    >
+                                        <i class="fas fa-edit" aria-hidden="true"></i>
+                                    </button>
+                                @endif
 
-                                @can('hapus bahan')
-                                    <x-button
-                                        label=""
-                                        icon="fa-trash"
-                                        variant="danger"
-                                        class="btn-sm"
+                                @if ($canDelete)
+                                    <button
+                                        type="button"
+                                        class="btn btn-danger btn-icon btn-sm"
                                         wire:click="destroy({{ $material->id }})"
                                         wire:confirm="Yakin ingin menghapus bahan '{{ $material->name }}'?"
                                         wire:loading.attr="disabled"
@@ -240,8 +235,10 @@
                                         data-toggle="tooltip"
                                         data-placement="top"
                                         title="Hapus"
-                                    />
-                                @endcan
+                                    >
+                                        <i class="fas fa-trash" aria-hidden="true"></i>
+                                    </button>
+                                @endif
                             </div>
                         </td>
                     </tr>

@@ -32,6 +32,21 @@ class CommoditiesExport implements FromCollection, WithColumns
                 'commodityLocation:id,name',
                 'material:id,name',
             ])
+            ->select([
+                'id',
+                'brand_id',
+                'commodity_funding_source_id',
+                'commodity_location_id',
+                'material_id',
+                'item_code',
+                'name',
+                'purchase_year',
+                'condition',
+                'quantity',
+                'unit_price',
+                'total_price',
+                'notes',
+            ])
             ->orderBy('name')
             ->get()
             ->map(function (Commodity $commodity, int $index): Commodity {

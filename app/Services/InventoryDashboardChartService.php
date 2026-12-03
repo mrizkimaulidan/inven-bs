@@ -95,6 +95,7 @@ class InventoryDashboardChartService
 
         /** @var list<array<string, int|float|string>> $rows */
         $rows = (clone $query)
+            ->toBase()
             ->join($table, $table.'.id', '=', 'commodities.'.$foreignKey)
             ->select($table.'.id', $table.'.name')
             ->selectRaw(
@@ -127,6 +128,7 @@ class InventoryDashboardChartService
     {
         /** @var list<array<string, int|float>> $rows */
         $rows = (clone $query)
+            ->toBase()
             ->select('commodities.purchase_year')
             ->selectRaw(
                 'COUNT(*) AS record_count, SUM(commodities.quantity) AS unit_count, SUM(commodities.total_price) AS inventory_value',
@@ -155,6 +157,7 @@ class InventoryDashboardChartService
     {
         /** @var array<int, array{units: int, count: int, totalValue: float, averagePrice: float}> $grouped */
         $grouped = (clone $query)
+            ->toBase()
             ->select('commodities.condition')
             ->selectRaw(
                 'SUM(commodities.quantity) AS unit_count, COUNT(*) AS record_count, SUM(commodities.total_price) AS inventory_value, AVG(commodities.unit_price) AS average_price',
@@ -294,6 +297,7 @@ class InventoryDashboardChartService
         };
         $firstMonth = CarbonImmutable::now()->startOfMonth()->subMonths(self::TREND_MONTHS - 1);
         $rowsByMonth = (clone $query)
+            ->toBase()
             ->where('commodities.created_at', '>=', $firstMonth)
             ->selectRaw(
                 $monthExpression.' AS month, COUNT(*) AS record_count, SUM(commodities.quantity) AS unit_count, SUM(commodities.total_price) AS inventory_value',
@@ -333,10 +337,11 @@ class InventoryDashboardChartService
     {
         /** @var list<array{id: int, itemCode: string, name: string, value: float}> $items */
         $items = (clone $query)
+            ->toBase()
             ->select(['commodities.id', 'commodities.item_code', 'commodities.name', 'commodities.total_price'])
             ->orderByDesc('commodities.total_price')
             ->get()
-            ->map(static fn (Commodity $item): array => [
+            ->map(static fn (object $item): array => [
                 'id' => (int) $item->id,
                 'itemCode' => (string) $item->item_code,
                 'name' => (string) $item->name,
@@ -357,10 +362,11 @@ class InventoryDashboardChartService
     {
         /** @var list<array{id: int, itemCode: string, name: string, units: int}> $items */
         $items = (clone $query)
+            ->toBase()
             ->select(['commodities.id', 'commodities.item_code', 'commodities.name', 'commodities.quantity'])
             ->orderByDesc('commodities.quantity')
             ->get()
-            ->map(static fn (Commodity $item): array => [
+            ->map(static fn (object $item): array => [
                 'id' => (int) $item->id,
                 'itemCode' => (string) $item->item_code,
                 'name' => (string) $item->name,

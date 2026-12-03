@@ -82,7 +82,7 @@ new class extends Component
     #[Computed]
     public function locations(): Collection
     {
-        return CommodityLocation::orderBy('name')->get();
+        return CommodityLocation::orderBy('name')->get(['id', 'name']);
     }
 
     /**
@@ -93,7 +93,7 @@ new class extends Component
     #[Computed]
     public function commodityFundingSources(): Collection
     {
-        return CommodityFundingSource::orderBy('name')->get();
+        return CommodityFundingSource::orderBy('name')->get(['id', 'name']);
     }
 
     /**
@@ -104,7 +104,7 @@ new class extends Component
     #[Computed]
     public function brands(): Collection
     {
-        return Brand::orderBy('name')->get();
+        return Brand::orderBy('name')->get(['id', 'name']);
     }
 
     /**
@@ -115,7 +115,7 @@ new class extends Component
     #[Computed]
     public function materials(): Collection
     {
-        return Material::orderBy('name')->get();
+        return Material::orderBy('name')->get(['id', 'name']);
     }
 
     /**

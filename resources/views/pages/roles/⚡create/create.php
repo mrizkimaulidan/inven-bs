@@ -86,7 +86,7 @@ new class extends Component
 
         return Permission::query()
             ->whereIn('name', $permissionNames)
-            ->get();
+            ->get(['id', 'name']);
     }
 
     /**

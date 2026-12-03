@@ -49,7 +49,7 @@ new #[Title('Halaman Tambah Data Barang')] class extends Component
     #[Computed]
     public function commodityFundingSources(): Collection
     {
-        return CommodityFundingSource::orderBy('name')->get();
+        return CommodityFundingSource::orderBy('name')->get(['id', 'name']);
     }
 
     /**
@@ -60,7 +60,7 @@ new #[Title('Halaman Tambah Data Barang')] class extends Component
     #[Computed]
     public function materials(): Collection
     {
-        return Material::orderBy('name')->get();
+        return Material::orderBy('name')->get(['id', 'name']);
     }
 
     /**
@@ -71,7 +71,7 @@ new #[Title('Halaman Tambah Data Barang')] class extends Component
     #[Computed]
     public function brands(): Collection
     {
-        return Brand::orderBy('name')->get();
+        return Brand::orderBy('name')->get(['id', 'name']);
     }
 
     /**
@@ -82,7 +82,7 @@ new #[Title('Halaman Tambah Data Barang')] class extends Component
     #[Computed]
     public function commodityLocations(): Collection
     {
-        return CommodityLocation::orderBy('name')->get();
+        return CommodityLocation::orderBy('name')->get(['id', 'name']);
     }
 
     /**
@@ -93,7 +93,7 @@ new #[Title('Halaman Tambah Data Barang')] class extends Component
     #[Computed]
     public function createdBy(): Collection
     {
-        return User::orderBy('name')->get();
+        return User::orderBy('name')->get(['id', 'name']);
     }
 
     /**

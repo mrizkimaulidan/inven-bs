@@ -42,12 +42,14 @@ new #[Title('Halaman Daftar Bahan')] class extends Component
         $perPage = max(1, $this->perPage);
         $keyword = trim($this->search);
 
-        $query = Material::query()->withCount([
-            'commodities',
-            'commodities as good_conditions_count' => static fn (Builder $query): Builder => $query->where('condition', CommodityCondition::GOOD),
-            'commodities as poor_conditions_count' => static fn (Builder $query): Builder => $query->where('condition', CommodityCondition::POOR),
-            'commodities as heavily_damaged_conditions_count' => static fn (Builder $query): Builder => $query->where('condition', CommodityCondition::HEAVILY_DAMAGED),
-        ]);
+        $query = Material::query()
+            ->select(['id', 'name'])
+            ->withCount([
+                'commodities',
+                'commodities as good_conditions_count' => static fn (Builder $query): Builder => $query->where('condition', CommodityCondition::GOOD),
+                'commodities as poor_conditions_count' => static fn (Builder $query): Builder => $query->where('condition', CommodityCondition::POOR),
+                'commodities as heavily_damaged_conditions_count' => static fn (Builder $query): Builder => $query->where('condition', CommodityCondition::HEAVILY_DAMAGED),
+            ]);
 
         $query->when($keyword !== '', static function (Builder $query) use ($keyword): void {
             $query->search($keyword);

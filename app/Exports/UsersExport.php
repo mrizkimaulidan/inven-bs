@@ -27,7 +27,8 @@ class UsersExport implements FromCollection, WithColumns
     public function collection(): Collection
     {
         return User::query()
-            ->with('roles')
+            ->select(['id', 'name', 'email', 'created_at'])
+            ->with('roles:id,name')
             ->orderBy('name')
             ->get()
             ->map(function (User $user, int $index): User {

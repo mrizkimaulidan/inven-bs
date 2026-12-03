@@ -50,7 +50,19 @@ class InventoryDashboardService
             ...$chartData,
             'charts' => $this->chartCatalog->build($chartData),
             'recentItems' => (clone $query)
-                ->with(['brand', 'material', 'commodityLocation'])
+                ->select([
+                    'id',
+                    'brand_id',
+                    'material_id',
+                    'commodity_location_id',
+                    'item_code',
+                    'name',
+                    'quantity',
+                    'condition',
+                    'purchase_year',
+                    'created_at',
+                ])
+                ->with(['brand:id,name', 'material:id,name', 'commodityLocation:id,name'])
                 ->latest('commodities.created_at')
                 ->limit(5)
                 ->get(),

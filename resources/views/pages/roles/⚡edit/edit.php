@@ -107,7 +107,7 @@ new #[Title('Halaman Ubah Data Peran & Hak Akses')] class extends Component
 
         return Permission::query()
             ->whereIn('name', $assignablePermissions)
-            ->get();
+            ->get(['id', 'name']);
     }
 
     /**

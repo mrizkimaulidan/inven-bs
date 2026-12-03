@@ -26,7 +26,8 @@ class RolesExport implements FromCollection, WithColumns
     public function collection(): Collection
     {
         return Role::query()
-            ->with('permissions')
+            ->select(['id', 'name', 'guard_name'])
+            ->with('permissions:id,name')
             ->withCount(['permissions', 'users'])
             ->orderBy('name')
             ->get()

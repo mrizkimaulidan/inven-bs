@@ -33,7 +33,8 @@ new class extends Component
         }
 
         return Role::query()
-            ->with('permissions')
+            ->select(['id', 'name', 'guard_name'])
+            ->with('permissions:id,name')
             ->get()
             ->filter(static fn (Role $role): bool => $role->id === $currentRoleId || $role->isAssignableBy($user))
             ->values();
@@ -44,7 +45,7 @@ new class extends Component
      */
     public function mount(int $userId): void
     {
-        $user = User::query()->with('roles')->findOrFail($userId);
+        $user = User::query()->with('roles:id,name')->findOrFail($userId);
 
         $this->form->fill([
             'user' => $user,

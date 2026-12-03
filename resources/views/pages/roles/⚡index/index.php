@@ -41,7 +41,9 @@ new #[Title('Halaman Daftar Peran & Hak Akses')] class extends Component
         $perPage = max(1, $this->perPage);
         $keyword = trim($this->search);
 
-        $query = Role::query()->withCount(['permissions', 'users']);
+        $query = Role::query()
+            ->select(['id', 'name'])
+            ->withCount(['permissions', 'users']);
 
         $query->when($keyword !== '', static function (Builder $query) use ($keyword): void {
             $query->whereAny(['name'], 'like', "%{$keyword}%");

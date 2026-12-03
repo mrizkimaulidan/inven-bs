@@ -32,7 +32,8 @@ new class extends Component
         }
 
         return Role::query()
-            ->with('permissions')
+            ->select(['id', 'name', 'guard_name'])
+            ->with('permissions:id,name')
             ->get()
             ->filter(static fn (Role $role): bool => $role->isAssignableBy($user))
             ->values();
