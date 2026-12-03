@@ -290,16 +290,6 @@
                                     <i class="fas fa-arrow-left mr-1" aria-hidden="true"></i>
                                     Kembali
                                 </a>
-
-                                <x-button
-                                    type="button"
-                                    wire:click="resetForm"
-                                    icon="fa-rotate-left"
-                                    label="Reset"
-                                    class="btn-outline-warning mr-2 mb-2"
-                                    wire:loading.attr="disabled"
-                                    wire:target="resetForm"
-                                />
                             </div>
 
                             <x-button
