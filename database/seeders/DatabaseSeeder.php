@@ -25,6 +25,7 @@ class DatabaseSeeder extends Seeder
             CommodityLocationSeeder::class,
             CommodityFundingSourceSeeder::class,
             CommoditySeeder::class,
+            AuditLogSeeder::class,
         ]);
 
     }

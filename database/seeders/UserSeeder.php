@@ -27,7 +27,7 @@ class UserSeeder extends Seeder
         );
         $staff->assignRole('Staff TU (Tata Usaha)');
 
-        User::factory(50)->create()->each(
+        User::factory(10)->create()->each(
             fn (User $user) => $user->assignRole('Staff TU (Tata Usaha)'),
         );
     }

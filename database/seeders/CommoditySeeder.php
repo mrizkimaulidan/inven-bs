@@ -13,7 +13,7 @@ use Illuminate\Database\Seeder;
 /** Seed sample commodities with catalog relationships. */
 class CommoditySeeder extends Seeder
 {
-    private const COMMODITY_COUNT = 1000;
+    private const COMMODITY_COUNT = 100;
 
     /**
      * Run the database seeds.
