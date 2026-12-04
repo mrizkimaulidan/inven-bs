@@ -5,7 +5,7 @@
     $hasPublicImage = ! $hasStoredImage && filled($imagePath) && file_exists(public_path($imagePath));
     $imageUrl = $hasStoredImage
         ? Storage::url($imagePath)
-        : ($hasPublicImage ? asset($imagePath) : 'https://placehold.co/96x72?text=No+Picture');
+        : ($hasPublicImage ? asset($imagePath) : asset('img/example-image.jpg'));
 
     $quantity = (int) ($commodity?->quantity ?? 0);
     $unitPrice = is_numeric($commodity?->unit_price ?? null) ? (float) $commodity->unit_price : 0.0;

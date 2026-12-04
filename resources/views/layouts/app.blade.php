@@ -190,7 +190,6 @@
     <!-- General JS Scripts -->
     <script src="{{ asset('modules/jquery.min.js') }}" data-navigate-once></script>
     <script src="{{ asset('modules/popper.js') }}" data-navigate-once></script>
-    <script src="{{ asset('modules/tooltip.js') }}" data-navigate-once></script>
     <script src="{{ asset('modules/bootstrap/js/bootstrap.min.js') }}" data-navigate-once></script>
     <script src="{{ asset('modules/nicescroll/jquery.nicescroll.min.js') }}" data-navigate-once></script>
     <script src="{{ asset('modules/moment.min.js') }}" data-navigate-once></script>
@@ -198,9 +197,6 @@
 
     <!-- JS Libraies -->
     <script src="{{ asset('modules/chart.min.js') }}" data-navigate-once></script>
-
-    <!-- Page Specific JS File -->
-    <script src="{{ asset('js/page/index-0.js') }}" data-navigate-once></script>
 
     <!-- Template JS File -->
     <script src="{{ asset('js/scripts.js') }}" data-navigate-once></script>

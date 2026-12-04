@@ -60,7 +60,7 @@ new class extends Component
 
         return Storage::disk('public')->exists($path)
             ? Storage::url($path)
-            : 'https://placehold.co/96x72?text=No+Picture';
+            : asset('img/example-image.jpg');
     }
 
     /**

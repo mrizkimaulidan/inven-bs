@@ -45,7 +45,7 @@ class CommoditiesImport implements SkipsEmptyRows, ToModel, WithHeadingRow
             'name' => trim((string) ($spreadsheetRow['nama_barang'] ?? '')),
             'purchase_year' => (int) ($spreadsheetRow['tahun_pembelian'] ?? now()->year),
             'condition' => $condition,
-            'image' => 'img/products/product-1.jpg',
+            'image' => 'img/example-image.jpg',
             'quantity' => $quantity,
             'unit_price' => $unitPrice,
             'total_price' => $quantity * $unitPrice,
