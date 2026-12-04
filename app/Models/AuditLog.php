@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Guarded;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\WithoutTimestamps;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -49,5 +51,16 @@ class AuditLog extends Model
     public function causer(): MorphTo
     {
         return $this->morphTo();
+    }
+
+    /**
+     * Apply the search filter to the commodity query.
+     *
+     * @param  Builder<static>  $query
+     */
+    #[Scope]
+    public function search(Builder $query, string $searchQuery): void
+    {
+        $query->whereAny(['description'], 'like', '%'.$searchQuery.'%');
     }
 }

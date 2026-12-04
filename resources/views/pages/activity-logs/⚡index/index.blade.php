@@ -31,6 +31,64 @@
             </div>
         </x-slot:toolbar>
 
+        <x-filter-accordion id="filter-accordion" title="Filter Data" :active-filters-count="$this->activeFiltersCount">
+            <div class="row">
+                <div class="col-6 mb-3">
+                    <x-select name="filters.causer" label="Pengguna" icon="fa-user" wire:model.live="filters.causer">
+                        <option value="">Semua Pengguna</option>
+                        @foreach ($this->users as $user)
+                            <option value="{{ $user->id }}">{{ $user->name }}</option>
+                        @endforeach
+                    </x-select>
+                </div>
+
+                <div class="col-6 mb-3">
+                    <x-select
+                        name="filters.ip_address"
+                        label="Alamat IP"
+                        icon="fa-network-wired"
+                        wire:model.live="filters.ip_address"
+                    >
+                        <option value="">Semua Alamat IP</option>
+                        @foreach ($this->ipAddresses as $ipAddress)
+                            <option value="{{ $ipAddress }}">{{ $ipAddress }}</option>
+                        @endforeach
+                    </x-select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12 mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label class="font-weight-bold mb-0">
+                            <i class="fas fa-calendar mr-1" aria-hidden="true"></i>
+                            Range Tanggal
+                        </label>
+                    </div>
+
+                    <div class="input-group">
+                        <input
+                            type="date"
+                            class="form-control"
+                            aria-label="Tanggal mulai"
+                            @if (! empty($filters['end_date'])) max="{{ $filters['end_date'] }}" @endif
+                            wire:model.live.debounce.500ms="filters.start_date"
+                        />
+                        <div class="input-group-prepend">
+                            <span class="input-group-text">sampai</span>
+                        </div>
+                        <input
+                            type="date"
+                            class="form-control"
+                            aria-label="Tanggal akhir"
+                            @if (! empty($filters['start_date'])) min="{{ $filters['start_date'] }}" @endif
+                            wire:model.live.debounce.500ms="filters.end_date"
+                        />
+                    </div>
+                </div>
+            </div>
+        </x-filter-accordion>
+
         <x-table :targets="[]" :paginator="$logs">
             <x-slot:thead>
                 <tr>
