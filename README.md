@@ -8,7 +8,7 @@ Aplikasi inventaris barang sekolah berbasis Laravel dan Livewire. Aplikasi ini m
 - Pengelolaan barang, termasuk unggah foto, pencarian, dan filter.
 - Kode QR untuk melihat informasi dan memverifikasi barang.
 - Cetak daftar barang dan dokumen barang individual dalam PDF.
-- Impor dan ekspor data barang.
+- Impor data barang melalui template dan ekspor data barang.
 - Pengelolaan data perolehan, ruangan, merek, bahan, pengguna, dan peran.
 - Hak akses berdasarkan peran.
 - Pengaturan profil pengguna.
@@ -144,5 +144,6 @@ php artisan test
 
 - Nama aplikasi pada antarmuka dapat diatur melalui `APP_NAME` di `.env`.
 - Atur `APP_URL` sesuai alamat aplikasi agar tautan verifikasi pada kode QR mengarah ke host yang benar.
+- Untuk impor barang, kolom Merek, Bahan, Ruangan, dan Sumber Perolehan harus berisi nama data referensi yang sudah terdaftar. Pencocokan nama tidak peka huruf besar/kecil; impor gagal jika nama kosong atau tidak ditemukan.
 - Foto yang diunggah disimpan pada disk publik Laravel; jalankan `php artisan storage:link` agar dapat diakses dari browser.
 - Sebelum deployment, gunakan konfigurasi produksi yang aman dan jangan aktifkan `APP_DEBUG`.
