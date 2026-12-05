@@ -6,11 +6,14 @@ use App\Enums\CommodityCondition;
 use App\Livewire\Concerns\AuthorizesModulePermissions;
 use App\Models\Commodity;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\Form;
 use RuntimeException;
+use Throwable;
 
 /**
  * Validate commodity details, store its image, and create an inventory record.
@@ -99,17 +102,36 @@ class StoreCommodityForm extends Form
 
         $quantity = (int) ($this->quantity ?? 0);
         $unitPrice = (int) ($this->unit_price ?? 0);
-        $actorId = auth()->id() ?? 1;
+        $actorId = auth()->id() ?? throw new RuntimeException('Authenticated user is not available.');
 
         $validated['qr_code'] = (string) Str::ulid();
         $validated['quantity'] = $quantity;
         $validated['unit_price'] = $unitPrice;
-        $validated['total_price'] = $quantity * $unitPrice;
         $validated['created_by'] = $actorId;
         $validated['updated_by'] = $actorId;
-        $validated['image'] = $this->image->store('barang', 'public');
+        $imagePath = $this->image->store('barang', 'public');
 
-        Commodity::query()->create($validated);
+        if (! is_string($imagePath)) {
+            throw new RuntimeException('Commodity image could not be stored.');
+        }
+
+        $validated['image'] = $imagePath;
+        $commodity = new Commodity($validated);
+        $commodity->recalculateTotalPrice();
+
+        try {
+            DB::transaction(static function () use ($commodity): void {
+                $commodity->save();
+            });
+        } catch (Throwable $exception) {
+            $disk = Storage::disk('public');
+
+            if ($disk->exists($imagePath) && ! $disk->delete($imagePath)) {
+                report(new RuntimeException('Stored commodity image could not be removed after a failed write.'));
+            }
+
+            throw $exception;
+        }
     }
 
     /**

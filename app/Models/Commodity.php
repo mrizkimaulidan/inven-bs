@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\AuditableModel;
 use App\Enums\CommodityCondition;
 use App\HasLogActivity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -32,9 +33,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'unit_price',
     'notes',
 ])]
-class Commodity extends Model
+class Commodity extends Model implements AuditableModel
 {
     use HasFactory, HasLogActivity;
+
+    /**
+     * Keep the stored inventory value aligned with quantity and unit price.
+     */
+    public function recalculateTotalPrice(): void
+    {
+        $this->total_price = (int) $this->quantity * (int) $this->unit_price;
+    }
 
     /**
      * Get the attributes that should be cast.

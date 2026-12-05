@@ -5,6 +5,7 @@ namespace App\Livewire\Forms;
 use App\Livewire\Concerns\AuthorizesModulePermissions;
 use App\Models\Role;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Form;
 use RuntimeException;
@@ -63,16 +64,18 @@ class StoreUserForm extends Form
 
         abort_unless($role->isAssignableBy($actor), 403);
 
-        /** @var User $user */
-        $user = User::query()->create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => $validated['password'],
-        ]);
+        return DB::transaction(static function () use ($validated, $role): User {
+            /** @var User $user */
+            $user = User::query()->create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'password' => $validated['password'],
+            ]);
 
-        $user->syncRoleWithLog($role);
+            $user->syncRoleWithLog($role);
 
-        return $user;
+            return $user;
+        });
     }
 
     /**

@@ -6,6 +6,7 @@ use App\Livewire\Concerns\AuthorizesModulePermissions;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Support\Facades\DB;
 use Livewire\Form;
 use RuntimeException;
 
@@ -46,13 +47,15 @@ class StoreRoleAndPermissionForm extends Form
 
         abort_unless(Role::canAssignPermissions($user, $validated['permissions']), 403);
 
-        /** @var Role $role */
-        $role = Role::query()->create([
-            'name' => $validated['name'],
-            'guard_name' => 'web',
-        ]);
+        DB::transaction(static function () use ($validated): void {
+            /** @var Role $role */
+            $role = Role::query()->create([
+                'name' => $validated['name'],
+                'guard_name' => 'web',
+            ]);
 
-        $role->syncPermissionsWithLog($validated['permissions']);
+            $role->syncPermissionsWithLog($validated['permissions']);
+        });
     }
 
     /**

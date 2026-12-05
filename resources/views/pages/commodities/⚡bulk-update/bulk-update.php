@@ -201,16 +201,15 @@ new class extends Component
 
             foreach ($records as $record) {
                 $recordUpdates = $updates;
-
-                if (array_key_exists('quantity', $recordUpdates) || array_key_exists('unit_price', $recordUpdates)) {
-                    $quantity = (int) ($recordUpdates['quantity'] ?? $record->quantity);
-                    $unitPrice = (int) ($recordUpdates['unit_price'] ?? $record->unit_price);
-
-                    $recordUpdates['total_price'] = $quantity * $unitPrice;
-                }
+                $recalculateTotalPrice = array_key_exists('quantity', $recordUpdates)
+                    || array_key_exists('unit_price', $recordUpdates);
 
                 $recordUpdates['updated_by'] = $actorId;
                 $record->fill($recordUpdates);
+
+                if ($recalculateTotalPrice) {
+                    $record->recalculateTotalPrice();
+                }
 
                 if ($record->isDirty()) {
                     $record->save();

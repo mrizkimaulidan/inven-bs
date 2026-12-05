@@ -125,6 +125,11 @@ new #[Title('Halaman Daftar Pengguna')] class extends Component
         return 'pengguna';
     }
 
+    protected function modalPermissionModule(): string
+    {
+        return $this->bulkPermissionModule();
+    }
+
     /**
      * Remove the specified user from storage.
      */

@@ -110,6 +110,11 @@ new #[Title('Halaman Daftar Log Aktivitas')] class extends Component
         return 'log aktivitas';
     }
 
+    protected function modalPermissionModule(): string
+    {
+        return $this->bulkPermissionModule();
+    }
+
     /**
      * Map each filter key to its corresponding column, scope, or resolver.
      *

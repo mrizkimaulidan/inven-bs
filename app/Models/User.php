@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\AuditableModel;
 use App\HasLogActivity;
 use App\Services\LogService;
 use Database\Factories\UserFactory;
@@ -19,7 +20,7 @@ use Spatie\Permission\Traits\HasRoles;
  */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements AuditableModel
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasLogActivity, HasRoles, Notifiable;

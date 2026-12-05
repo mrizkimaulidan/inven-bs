@@ -6,6 +6,7 @@ use App\Livewire\Concerns\AuthorizesModulePermissions;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Form;
 use RuntimeException;
@@ -56,11 +57,13 @@ class UpdateRoleAndPermissionForm extends Form
 
         abort_unless(Role::canAssignPermissions($actor, $validated['permissions'], $this->role), 403);
 
-        $this->role->update([
-            'name' => $validated['name'],
-        ]);
+        DB::transaction(function () use ($validated): void {
+            $this->role->update([
+                'name' => $validated['name'],
+            ]);
 
-        $this->role->syncPermissionsWithLog($validated['permissions']);
+            $this->role->syncPermissionsWithLog($validated['permissions']);
+        });
     }
 
     /**

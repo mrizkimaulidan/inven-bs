@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\AuditableModel;
 use App\HasLogActivity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -16,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable([
     'name',
 ])]
-class Brand extends Model
+class Brand extends Model implements AuditableModel
 {
     use HasFactory, HasLogActivity;
 

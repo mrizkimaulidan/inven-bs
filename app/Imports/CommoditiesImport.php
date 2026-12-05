@@ -3,18 +3,32 @@
 namespace App\Imports;
 
 use App\Enums\CommodityCondition;
+use App\Models\Brand;
 use App\Models\Commodity;
+use App\Models\CommodityFundingSource;
+use App\Models\CommodityLocation;
+use App\Models\Material;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Maatwebsite\Excel\Concerns\SkipsEmptyRows;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
+use RuntimeException;
 
 /**
- * Create commodity records from spreadsheet rows with default foreign keys.
+ * Create commodity records by resolving spreadsheet references by name.
  */
 class CommoditiesImport implements SkipsEmptyRows, ToModel, WithHeadingRow
 {
+    /**
+     * Cache resolved reference IDs for repeated spreadsheet values.
+     *
+     * @var array<string, int>
+     */
+    private array $referenceIds = [];
+
     /**
      * Build a commodity model instance from an imported spreadsheet row.
      *
@@ -30,16 +44,32 @@ class CommoditiesImport implements SkipsEmptyRows, ToModel, WithHeadingRow
         }
 
         $quantity = (int) ($spreadsheetRow['jumlah'] ?? 0);
-        $unitPrice = (float) ($spreadsheetRow['harga_satuan'] ?? 0);
-        $actorId = auth()->id() ?? 1;
+        $unitPrice = (int) ($spreadsheetRow['harga_satuan'] ?? 0);
+        $actorId = auth()->id() ?? throw new RuntimeException('Authenticated user is not available.');
 
-        return new Commodity([
-            'commodity_funding_source_id' => 1,
-            'commodity_location_id' => 1,
+        $commodity = new Commodity([
+            'commodity_funding_source_id' => $this->resolveReferenceId(
+                CommodityFundingSource::query(),
+                (string) ($spreadsheetRow['sumber_perolehan'] ?? ''),
+                'Sumber Perolehan',
+            ),
+            'commodity_location_id' => $this->resolveReferenceId(
+                CommodityLocation::query(),
+                (string) ($spreadsheetRow['ruangan'] ?? ''),
+                'Ruangan',
+            ),
             'created_by' => $actorId,
             'updated_by' => $actorId,
-            'brand_id' => 1,
-            'material_id' => 1,
+            'brand_id' => $this->resolveReferenceId(
+                Brand::query(),
+                (string) ($spreadsheetRow['merek'] ?? ''),
+                'Merek',
+            ),
+            'material_id' => $this->resolveReferenceId(
+                Material::query(),
+                (string) ($spreadsheetRow['bahan'] ?? ''),
+                'Bahan',
+            ),
             'item_code' => trim((string) ($spreadsheetRow['kode_barang'] ?? '')),
             'qr_code' => (string) Str::ulid(),
             'name' => trim((string) ($spreadsheetRow['nama_barang'] ?? '')),
@@ -48,8 +78,42 @@ class CommoditiesImport implements SkipsEmptyRows, ToModel, WithHeadingRow
             'image' => 'img/example-image.jpg',
             'quantity' => $quantity,
             'unit_price' => $unitPrice,
-            'total_price' => $quantity * $unitPrice,
             'notes' => isset($spreadsheetRow['catatan']) ? trim((string) $spreadsheetRow['catatan']) : null,
         ]);
+
+        $commodity->recalculateTotalPrice();
+
+        return $commodity;
+    }
+
+    /**
+     * Resolve a spreadsheet reference by its displayed name.
+     *
+     * @param  Builder<Model>  $query
+     */
+    private function resolveReferenceId(Builder $query, string $value, string $label): int
+    {
+        $name = trim($value);
+
+        if ($name === '') {
+            throw new InvalidArgumentException("Kolom {$label} wajib diisi.");
+        }
+
+        $modelClass = $query->getModel()::class;
+        $cacheKey = $modelClass.':'.mb_strtolower($name);
+
+        if (! array_key_exists($cacheKey, $this->referenceIds)) {
+            $id = $query
+                ->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])
+                ->value('id');
+
+            if ($id === null) {
+                throw new InvalidArgumentException("{$label} '{$name}' tidak ditemukan.");
+            }
+
+            $this->referenceIds[$cacheKey] = (int) $id;
+        }
+
+        return $this->referenceIds[$cacheKey];
     }
 }

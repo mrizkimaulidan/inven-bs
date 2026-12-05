@@ -82,6 +82,11 @@ new #[Title('Halaman Daftar Merek')] class extends Component
         return 'merek';
     }
 
+    protected function modalPermissionModule(): string
+    {
+        return $this->bulkPermissionModule();
+    }
+
     /**
      * Remove the specified resource from storage.
      */

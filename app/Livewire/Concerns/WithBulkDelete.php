@@ -2,9 +2,7 @@
 
 namespace App\Livewire\Concerns;
 
-use App\Models\AuditLog;
-use App\Services\LogService;
-use Illuminate\Support\Facades\DB;
+use App\Services\BulkDeleteService;
 use Livewire\Attributes\On;
 
 /**
@@ -44,80 +42,17 @@ trait WithBulkDelete
      * Confirm and execute bulk deletion from the confirmation modal.
      */
     #[On('confirmBulkDelete')]
-    public function confirmBulkDelete(): void
+    public function confirmBulkDelete(BulkDeleteService $bulkDeleteService): void
     {
         $this->authorizeModuleAction('hapus', $this->bulkPermissionModule());
 
-        $this->destroySelected();
-        $this->closeModal();
-    }
-
-    /**
-     * Delete the currently selected records on the active page.
-     */
-    public function destroySelected(): void
-    {
-        $this->authorizeModuleAction('hapus', $this->bulkPermissionModule());
-
-        $selectedRecordIds = array_intersect($this->selected, $this->bulkPageIds());
-
-        if ($selectedRecordIds === []) {
-            return;
-        }
-
-        $modelClass = $this->bulkModel();
-
-        if (is_a($modelClass, AuditLog::class, true)) {
-            $deletedCount = DB::transaction(function () use ($modelClass, $selectedRecordIds): int {
-                $deletedIds = $modelClass::query()
-                    ->whereIn('id', $selectedRecordIds)
-                    ->pluck('id')
-                    ->all();
-
-                if ($deletedIds === []) {
-                    return 0;
-                }
-
-                $deletedCount = $modelClass::query()
-                    ->whereIn('id', $deletedIds)
-                    ->delete();
-
-                if ($deletedCount > 0) {
-                    app(LogService::class)->log(
-                        event: 'audit_log.bulk_deleted',
-                        description: 'Audit Logs Bulk Deleted',
-                        properties: [
-                            'deleted_count' => $deletedCount,
-                            'deleted_ids' => $deletedIds,
-                        ],
-                        logName: 'audit',
-                    );
-                }
-
-                return $deletedCount;
-            });
-        } elseif (method_exists($modelClass, 'getLoggableAttributes')) {
-            $deletedCount = DB::transaction(function () use ($modelClass, $selectedRecordIds): int {
-                $records = $modelClass::query()
-                    ->whereIn('id', $selectedRecordIds)
-                    ->get();
-                $deletedCount = 0;
-
-                foreach ($records as $record) {
-                    if ($record->delete()) {
-                        $deletedCount++;
-                    }
-                }
-
-                return $deletedCount;
-            });
-        } else {
-            $deletedCount = $modelClass::query()
-                ->whereIn('id', $selectedRecordIds)
-                ->delete();
-        }
+        $selectedRecordIds = array_values(array_intersect($this->selected, $this->bulkPageIds()));
+        $deletedCount = $selectedRecordIds === []
+            ? 0
+            : $bulkDeleteService->delete($this->bulkModel(), $selectedRecordIds);
 
         $this->resetSelection();
+        $this->closeModal();
 
         if ($deletedCount > 0) {
             session()->flash('success', "{$deletedCount} data terpilih berhasil dihapus.");

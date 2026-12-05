@@ -5,6 +5,7 @@ namespace App\Livewire\Forms;
 use App\Livewire\Concerns\AuthorizesModulePermissions;
 use App\Models\Role;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Form;
@@ -83,13 +84,15 @@ class UpdateUserForm extends Form
             $userData['password'] = $this->password;
         }
 
-        $this->user->update($userData);
+        return DB::transaction(function () use ($userData, $roleToAssign): User {
+            $this->user->update($userData);
 
-        if ($roleToAssign !== null) {
-            $this->user->syncRoleWithLog($roleToAssign);
-        }
+            if ($roleToAssign !== null) {
+                $this->user->syncRoleWithLog($roleToAssign);
+            }
 
-        return $this->user;
+            return $this->user;
+        });
     }
 
     /**

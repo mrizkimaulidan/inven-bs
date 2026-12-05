@@ -29,10 +29,6 @@ trait WithModal
      */
     protected function modalPermissionModule(): string
     {
-        if (method_exists($this, 'bulkPermissionModule')) {
-            return $this->bulkPermissionModule();
-        }
-
         throw new LogicException('The modal permission module must be defined by the consuming component.');
     }
 

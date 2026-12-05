@@ -290,6 +290,11 @@ new #[Title('Halaman Daftar Barang')] class extends Component
         return 'barang';
     }
 
+    protected function modalPermissionModule(): string
+    {
+        return $this->bulkPermissionModule();
+    }
+
     /**
      * Open the commodity bulk-update modal for records on the current page.
      */

@@ -82,6 +82,11 @@ new #[Title('Halaman Daftar Bahan')] class extends Component
         return 'bahan';
     }
 
+    protected function modalPermissionModule(): string
+    {
+        return $this->bulkPermissionModule();
+    }
+
     /**
      * Remove the specified resource from storage.
      */

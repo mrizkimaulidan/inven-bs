@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\AuditableModel;
 use App\HasLogActivity;
 use App\Services\LogService;
 use BackedEnum;
@@ -22,7 +23,7 @@ use Spatie\Permission\Models\Role as SpatieRole;
  * @property-read Collection<int, Permission> $permissions
  * @property-read Collection<int, User> $users
  */
-class Role extends SpatieRole
+class Role extends SpatieRole implements AuditableModel
 {
     use HasLogActivity;
 

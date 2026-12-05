@@ -12,6 +12,7 @@ use Illuminate\Validation\Rule;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\Form;
 use RuntimeException;
+use Throwable;
 
 /**
  * Validate commodity changes and replace the image when a new one is provided.
@@ -130,24 +131,47 @@ class UpdateCommodityForm extends Form
 
         $quantity = $this->quantity ?? 0;
         $unitPrice = $this->unit_price ?? 0;
+        $actorId = auth()->id() ?? throw new RuntimeException('Authenticated user is not available.');
         $oldImage = $commodity->image;
         $hasNewImage = $this->image instanceof TemporaryUploadedFile;
 
         $validated->put('quantity', $quantity);
         $validated->put('unit_price', $unitPrice);
-        $validated->put('total_price', $quantity * $unitPrice);
-        $validated->put('updated_by', auth()->id() ?? $commodity->updated_by ?? 1);
+        $validated->put('updated_by', $actorId);
+        $newImagePath = null;
 
         if ($hasNewImage) {
-            $validated->put('image', $this->image->store('barang', 'public'));
+            $newImagePath = $this->image->store('barang', 'public');
+
+            if (! is_string($newImagePath)) {
+                throw new RuntimeException('Commodity image could not be stored.');
+            }
+
+            $validated->put('image', $newImagePath);
         }
 
-        DB::transaction(static function () use ($commodity, $validated): void {
-            $commodity->update($validated->toArray());
-        });
+        try {
+            DB::transaction(static function () use ($commodity, $validated): void {
+                $commodity->fill($validated->toArray());
+                $commodity->recalculateTotalPrice();
+                $commodity->save();
+            });
+        } catch (Throwable $exception) {
+            if (is_string($newImagePath)) {
+                $disk = Storage::disk('public');
+
+                if ($disk->exists($newImagePath) && ! $disk->delete($newImagePath)) {
+                    report(new RuntimeException('Replacement commodity image could not be removed after a failed write.'));
+                }
+            }
+
+            throw $exception;
+        }
 
         if ($hasNewImage && is_string($oldImage) && $oldImage !== '' && Storage::disk('public')->exists($oldImage)) {
-            Storage::disk('public')->delete($oldImage);
+            if (! Storage::disk('public')->delete($oldImage)) {
+                report(new RuntimeException('Previous commodity image could not be removed after replacement.'));
+            }
         }
     }
 

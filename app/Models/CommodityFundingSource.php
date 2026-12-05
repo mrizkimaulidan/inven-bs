@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\AuditableModel;
 use App\HasLogActivity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -17,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'name',
     'description',
 ])]
-class CommodityFundingSource extends Model
+class CommodityFundingSource extends Model implements AuditableModel
 {
     use HasFactory, HasLogActivity;
 
