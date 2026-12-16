@@ -2,16 +2,38 @@
 
 Aplikasi inventaris barang sekolah berbasis Laravel dan Livewire. Aplikasi ini membantu pengelolaan barang, data referensi, pengguna, serta hak akses.
 
+## Showcase
+
+<p align="center">
+  <img src="public/img/showcase.jpeg" alt="Tampilan Inven BS dalam mode terang dan gelap" width="900">
+</p>
+
 ## Fitur
 
-- Dashboard dengan ringkasan dan grafik inventaris.
-- Pengelolaan barang, termasuk unggah foto, pencarian, dan filter.
+- Beranda dengan ringkasan, grafik, filter, dan barang terbaru.
+- Pengelolaan Data Barang, termasuk unggah foto, pencarian, filter, dan ubah massal.
 - Kode QR untuk melihat informasi dan memverifikasi barang.
-- Cetak daftar barang dan dokumen barang individual dalam PDF.
-- Impor data barang melalui template dan ekspor data barang.
-- Pengelolaan data perolehan, ruangan, merek, bahan, pengguna, dan peran.
+- Cetak daftar dan dokumen barang individual dalam PDF.
+- Impor dan ekspor data barang serta data referensi melalui template spreadsheet.
+- Pengelolaan Data Perolehan, Data Ruangan, Data Merek, dan Data Bahan.
+- Pengelolaan Data Pengguna, Peran & Hak Akses, dan Log Aktivitas.
+- Pengaturan Profil pengguna.
 - Hak akses berdasarkan peran.
-- Pengaturan profil pengguna.
+
+## Struktur menu
+
+- **Beranda**
+- **Manajemen**
+  - Data Barang
+  - Data Perolehan
+  - Data Ruangan
+  - Data Merek
+  - Data Bahan
+  - Data Pengguna
+- **Pengaturan**
+  - Pengaturan Profil
+  - Peran & Hak Akses
+  - Log Aktivitas
 
 ## Teknologi
 
@@ -105,7 +127,7 @@ Seeder menyediakan akun berikut:
 | Administrator | `admin@mail.com` | `secret` |
 | Staff TU | `stafftu@mail.com` | `secret` |
 
-Seeder juga membuat data contoh, termasuk 1.000 barang dan 50 pengguna tambahan. Gunakan akun demo hanya untuk pengembangan lokal; ganti kredensial dan jangan gunakan data seeder di produksi.
+Seeder juga membuat data contoh, termasuk 100 barang dan 10 pengguna tambahan. Gunakan akun demo hanya untuk pengembangan lokal; ganti kredensial dan jangan gunakan data seeder di produksi.
 
 ## Pengembangan dan pengujian
 
@@ -120,25 +142,6 @@ Jalankan pengujian aplikasi dengan:
 ```bash
 php artisan test
 ```
-
-## Tangkapan layar
-
-| Halaman | Pratinjau |
-|---|---|
-| Login | [Lihat gambar](https://i.imgur.com/AGhOYoI.jpeg) |
-| Beranda | [Lihat gambar](https://i.imgur.com/E6nX2az.jpeg) |
-| Daftar barang | [Lihat gambar](https://i.imgur.com/cM1nqA7.jpeg) |
-| Cetak daftar barang | [Lihat gambar](https://i.imgur.com/sxtWCBX.png) |
-| Cetak barang individual | [Lihat gambar](https://i.imgur.com/ZSZaqcW.png) |
-| Kode QR | [Lihat gambar](https://i.imgur.com/vdfEaiU.png) |
-| Daftar perolehan | [Lihat gambar](https://i.imgur.com/7mtWj3K.jpeg) |
-| Daftar ruangan | [Lihat gambar](https://i.imgur.com/s5PTRrs.jpeg) |
-| Daftar merek | [Lihat gambar](https://i.imgur.com/uidq6oW.jpeg) |
-| Daftar bahan | [Lihat gambar](https://i.imgur.com/EQpLa36.jpeg) |
-| Daftar pengguna | [Lihat gambar](https://i.imgur.com/19hBiBC.jpeg) |
-| Pengaturan profil | [Lihat gambar](https://i.imgur.com/QRpiOot.jpeg) |
-| Daftar peran dan hak akses | [Lihat gambar](https://i.imgur.com/44f7P1Q.jpeg) |
-| Verifikasi barang | [Lihat gambar](https://i.imgur.com/RKX6ysA.jpeg) |
 
 ## Catatan
 
