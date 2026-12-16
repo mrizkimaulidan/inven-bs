@@ -151,11 +151,7 @@ class InventoryDashboardChartService
                     'value' => $condition->value,
                     'label' => $condition->label(),
                     'units' => $row['units'],
-                    'variant' => match ($condition) {
-                        CommodityCondition::GOOD => 'success',
-                        CommodityCondition::POOR => 'warning',
-                        CommodityCondition::HEAVILY_DAMAGED => 'danger',
-                    },
+                    'variant' => $condition->variant(),
                 ];
             },
             CommodityCondition::cases(),

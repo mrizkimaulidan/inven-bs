@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Represent an inventory commodity and define its relations, casts, and search scope.
@@ -36,6 +37,26 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Commodity extends Model implements AuditableModel
 {
     use HasFactory, HasLogActivity;
+
+    /**
+     * Clean up uploaded commodity images when a commodity record is deleted.
+     */
+    protected static function booted(): void
+    {
+        static::deleted(static function (self $commodity): void {
+            $image = $commodity->image;
+
+            if (! is_string($image) || $image === '' || $image === 'img/example-image.jpg') {
+                return;
+            }
+
+            $disk = Storage::disk('public');
+
+            if ($disk->exists($image)) {
+                $disk->delete($image);
+            }
+        });
+    }
 
     /**
      * Keep the stored inventory value aligned with quantity and unit price.

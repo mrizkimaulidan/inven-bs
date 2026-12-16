@@ -2,8 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use Barryvdh\DomPDF\Facade\Pdf;
-use Spatie\Permission\Models\Role;
+use App\Models\Role;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -26,13 +25,11 @@ class RoleController extends Controller
                 $role->users_count,
             ]);
 
-        return Pdf::loadView('print.catalog', [
-            'title' => 'Daftar Peran dan Hak Akses',
-            'headers' => ['Nama Peran', 'Jumlah Hak Akses', 'Jumlah Pengguna'],
-            'rows' => $rows,
-            'printedAt' => now()->translatedFormat('d F Y H:i'),
-        ])
-            ->setPaper('a4', 'landscape')
-            ->stream('peran-dan-hak-akses.pdf');
+        return $this->streamCatalogPdf(
+            title: 'Daftar Peran dan Hak Akses',
+            headers: ['Nama Peran', 'Jumlah Hak Akses', 'Jumlah Pengguna'],
+            rows: $rows,
+            filename: 'peran-dan-hak-akses.pdf',
+        );
     }
 }

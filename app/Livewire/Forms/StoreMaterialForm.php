@@ -3,6 +3,7 @@
 namespace App\Livewire\Forms;
 
 use App\Livewire\Concerns\AuthorizesModulePermissions;
+use App\Livewire\Concerns\HasCatalogFormValidation;
 use App\Models\Material;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Livewire\Form;
@@ -13,6 +14,7 @@ use Livewire\Form;
 class StoreMaterialForm extends Form
 {
     use AuthorizesModulePermissions;
+    use HasCatalogFormValidation;
 
     /**
      * The material name provided by the user.
@@ -38,9 +40,7 @@ class StoreMaterialForm extends Form
      */
     protected function rules(): array
     {
-        return [
-            'name' => ['required', 'string', 'min:3', 'max:255'],
-        ];
+        return $this->catalogRules();
     }
 
     /**
@@ -50,10 +50,6 @@ class StoreMaterialForm extends Form
      */
     protected function messages(): array
     {
-        return [
-            'name.required' => 'Nama bahan wajib diisi!',
-            'name.min' => 'Nama bahan minimal :min karakter!',
-            'name.max' => 'Nama bahan maksimal :max karakter!',
-        ];
+        return $this->catalogMessages('bahan');
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\AuditableModel;
+use App\HasCommodityConditionCounts;
 use App\HasLogActivity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -19,7 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class Brand extends Model implements AuditableModel
 {
-    use HasFactory, HasLogActivity;
+    use HasCommodityConditionCounts, HasFactory, HasLogActivity;
 
     /**
      * Get the commodities associated with the brand.

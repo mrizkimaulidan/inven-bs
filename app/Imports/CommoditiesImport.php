@@ -43,8 +43,21 @@ class CommoditiesImport implements SkipsEmptyRows, ToModel, WithHeadingRow
             throw new InvalidArgumentException("Nilai kondisi '{$conditionLabel}' tidak valid.");
         }
 
-        $quantity = (int) ($spreadsheetRow['jumlah'] ?? 0);
-        $unitPrice = (int) ($spreadsheetRow['harga_satuan'] ?? 0);
+        $itemCode = trim((string) ($spreadsheetRow['kode_barang'] ?? ''));
+        $name = trim((string) ($spreadsheetRow['nama_barang'] ?? ''));
+
+        if ($itemCode === '') {
+            throw new InvalidArgumentException('Kolom Kode Barang wajib diisi.');
+        }
+
+        if ($name === '') {
+            throw new InvalidArgumentException('Kolom Nama Barang wajib diisi.');
+        }
+
+        $quantity = max(0, (int) ($spreadsheetRow['jumlah'] ?? 0));
+        $unitPrice = max(0, (int) ($spreadsheetRow['harga_satuan'] ?? 0));
+        $purchaseYear = (int) ($spreadsheetRow['tahun_pembelian'] ?? $spreadsheetRow['tahun_perolehan'] ?? now()->year);
+        $notes = isset($spreadsheetRow['catatan']) ? trim((string) $spreadsheetRow['catatan']) : '';
         $actorId = auth()->id() ?? throw new RuntimeException('Authenticated user is not available.');
 
         $commodity = new Commodity([
@@ -70,15 +83,15 @@ class CommoditiesImport implements SkipsEmptyRows, ToModel, WithHeadingRow
                 (string) ($spreadsheetRow['bahan'] ?? ''),
                 'Bahan',
             ),
-            'item_code' => trim((string) ($spreadsheetRow['kode_barang'] ?? '')),
+            'item_code' => $itemCode,
             'qr_code' => (string) Str::ulid(),
-            'name' => trim((string) ($spreadsheetRow['nama_barang'] ?? '')),
-            'purchase_year' => (int) ($spreadsheetRow['tahun_pembelian'] ?? now()->year),
+            'name' => $name,
+            'purchase_year' => $purchaseYear,
             'condition' => $condition,
             'image' => 'img/example-image.jpg',
             'quantity' => $quantity,
             'unit_price' => $unitPrice,
-            'notes' => isset($spreadsheetRow['catatan']) ? trim((string) $spreadsheetRow['catatan']) : null,
+            'notes' => $notes !== '' ? $notes : null,
         ]);
 
         $commodity->recalculateTotalPrice();

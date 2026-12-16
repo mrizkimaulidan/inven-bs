@@ -124,6 +124,6 @@ Route::middleware('auth')->group(function (): void {
     });
 });
 
-Route::get('/verifikasi/barang/{commodity:qr_code}', CommodityVerificationController::class)
+Route::get('/verifikasi/barang/{qrcode}', CommodityVerificationController::class)
     ->middleware('throttle:30,1')
     ->name('verifikasi.barang');

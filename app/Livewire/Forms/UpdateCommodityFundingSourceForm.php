@@ -3,6 +3,7 @@
 namespace App\Livewire\Forms;
 
 use App\Livewire\Concerns\AuthorizesModulePermissions;
+use App\Livewire\Concerns\HasCatalogFormValidation;
 use App\Models\CommodityFundingSource;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Livewire\Form;
@@ -13,6 +14,7 @@ use Livewire\Form;
 class UpdateCommodityFundingSourceForm extends Form
 {
     use AuthorizesModulePermissions;
+    use HasCatalogFormValidation;
 
     /**
      * The commodity funding source model instance being updated.
@@ -37,7 +39,7 @@ class UpdateCommodityFundingSourceForm extends Form
         $this->authorizeModuleAction('ubah', 'perolehan');
 
         $this->name = trim($this->name);
-        $this->description = $this->description !== null ? trim($this->description) : null;
+        $this->description = $this->normalizeNullableString($this->description);
 
         $this->commodityFundingSource->update($this->validate());
     }
@@ -49,10 +51,7 @@ class UpdateCommodityFundingSourceForm extends Form
      */
     protected function rules(): array
     {
-        return [
-            'name' => ['required', 'string', 'min:3', 'max:255'],
-            'description' => ['nullable', 'string'],
-        ];
+        return $this->catalogRules(withDescription: true);
     }
 
     /**
@@ -62,12 +61,6 @@ class UpdateCommodityFundingSourceForm extends Form
      */
     protected function messages(): array
     {
-        return [
-            'name.required' => 'Nama perolehan wajib diisi!',
-            'name.min' => 'Nama perolehan minimal :min karakter!',
-            'name.max' => 'Nama perolehan maksimal :max karakter!',
-
-            'description.string' => 'Deskripsi perolehan harus berupa teks!',
-        ];
+        return $this->catalogMessages('perolehan', withDescription: true);
     }
 }

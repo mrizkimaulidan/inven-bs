@@ -5,6 +5,7 @@ namespace App\Livewire\Concerns;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 
 /**
@@ -84,7 +85,8 @@ trait WithFilters
      *
      * @var array<string, mixed>
      */
-    protected array $defaultFilters = [];
+    #[Locked]
+    public array $defaultFilters = [];
 
     /**
      * Initialize default filter keys without overwriting values already hydrated from the URL.

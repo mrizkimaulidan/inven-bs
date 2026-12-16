@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -27,13 +26,11 @@ class UserController extends Controller
                 $user->created_at?->translatedFormat('d F Y H:i') ?? '-',
             ]);
 
-        return Pdf::loadView('print.catalog', [
-            'title' => 'Daftar Pengguna',
-            'headers' => ['Nama Pengguna', 'Alamat Email', 'Peran', 'Ditambahkan Pada'],
-            'rows' => $rows,
-            'printedAt' => now()->translatedFormat('d F Y H:i'),
-        ])
-            ->setPaper('a4', 'landscape')
-            ->stream('pengguna.pdf');
+        return $this->streamCatalogPdf(
+            title: 'Daftar Pengguna',
+            headers: ['Nama Pengguna', 'Alamat Email', 'Peran', 'Ditambahkan Pada'],
+            rows: $rows,
+            filename: 'pengguna.pdf',
+        );
     }
 }

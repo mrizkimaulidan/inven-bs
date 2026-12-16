@@ -2,9 +2,7 @@
 
 namespace App\Exports;
 
-use App\Enums\CommodityCondition;
 use App\Models\CommodityFundingSource;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Columns\Column;
 use Maatwebsite\Excel\Columns\Number;
@@ -29,12 +27,7 @@ class CommodityFundingSourcesExport implements FromCollection, WithColumns
     {
         return CommodityFundingSource::query()
             ->select(['id', 'name', 'description'])
-            ->withCount([
-                'commodities',
-                'commodities as good_conditions_count' => fn (Builder $query): Builder => $query->where('condition', CommodityCondition::GOOD),
-                'commodities as poor_conditions_count' => fn (Builder $query): Builder => $query->where('condition', CommodityCondition::POOR),
-                'commodities as heavily_damaged_conditions_count' => fn (Builder $query): Builder => $query->where('condition', CommodityCondition::HEAVILY_DAMAGED),
-            ])
+            ->withCommodityConditionCounts()
             ->orderBy('name')
             ->get()
             ->map(function (CommodityFundingSource $fundingSource, int $index): CommodityFundingSource {

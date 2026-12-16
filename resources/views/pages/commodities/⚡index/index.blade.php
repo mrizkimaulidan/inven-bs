@@ -22,17 +22,6 @@
     $conditionStyles = [];
     $formattedQuantities = [];
     $formattedPrices = [];
-
-    $categories = [
-        'elektronik' => 'Elektronik',
-        'fashion' => 'Fashion',
-        'makanan' => 'Makanan',
-        'buku' => 'Buku',
-        'peralatan' => 'Peralatan',
-        'kendaraan' => 'Kendaraan',
-        'perabotan' => 'Perabotan',
-        'alat_tulis' => 'Alat Tulis',
-    ];
 @endphp
 
 <div>
@@ -192,22 +181,6 @@
 
         <x-filter-accordion id="filter-accordion" title="Filter Data" :active-filters-count="$this->activeFiltersCount">
             <div class="row">
-                <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
-                    <x-select
-                        name="filters.category"
-                        label="Kategori"
-                        icon="fa-tags"
-                        wire:model.live="filters.category"
-                    >
-                        <option value="">Semua Kategori</option>
-                        @foreach ($categories as $categoryValue => $categoryLabel)
-                            <option value="{{ $categoryValue }}" wire:key="filter-category-{{ $categoryValue }}">
-                                {{ $categoryLabel }}
-                            </option>
-                        @endforeach
-                    </x-select>
-                </div>
-
                 <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
                     <x-select
                         name="filters.condition"

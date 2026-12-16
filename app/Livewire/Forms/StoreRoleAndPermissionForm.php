@@ -3,6 +3,7 @@
 namespace App\Livewire\Forms;
 
 use App\Livewire\Concerns\AuthorizesModulePermissions;
+use App\Livewire\Concerns\HasRoleFormValidation;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -16,6 +17,7 @@ use RuntimeException;
 class StoreRoleAndPermissionForm extends Form
 {
     use AuthorizesModulePermissions;
+    use HasRoleFormValidation;
 
     /**
      * The role name provided by the user.
@@ -65,11 +67,7 @@ class StoreRoleAndPermissionForm extends Form
      */
     protected function rules(): array
     {
-        return [
-            'name' => ['required', 'string', 'min:3', 'max:255', 'unique:roles,name'],
-            'permissions' => ['required', 'array', 'min:1'],
-            'permissions.*' => ['string', 'exists:permissions,name'],
-        ];
+        return $this->roleRules();
     }
 
     /**
@@ -79,17 +77,6 @@ class StoreRoleAndPermissionForm extends Form
      */
     protected function messages(): array
     {
-        return [
-            'name.required' => 'Nama peran wajib diisi!',
-            'name.string' => 'Nama peran harus berupa teks!',
-            'name.min' => 'Nama peran minimal :min karakter!',
-            'name.max' => 'Nama peran maksimal :max karakter!',
-            'name.unique' => 'Nama peran sudah digunakan!',
-            'permissions.required' => 'Hak akses wajib dipilih minimal satu!',
-            'permissions.array' => 'Hak akses tidak valid!',
-            'permissions.min' => 'Hak akses minimal :min dipilih!',
-            'permissions.*.string' => 'Hak akses tidak valid!',
-            'permissions.*.exists' => 'Hak akses tidak ditemukan!',
-        ];
+        return $this->roleMessages();
     }
 }

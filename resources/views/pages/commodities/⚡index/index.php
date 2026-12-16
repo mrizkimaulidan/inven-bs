@@ -46,7 +46,6 @@ new #[Title('Halaman Daftar Barang')] class extends Component
     public function mount(): void
     {
         $this->initializeFilters([
-            'category' => '',
             'condition' => '',
             'purchase_year' => '',
             'funding_source' => '',

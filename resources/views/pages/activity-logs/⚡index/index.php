@@ -148,5 +148,9 @@ new #[Title('Halaman Daftar Log Aktivitas')] class extends Component
         if (in_array($property, ['search', 'perPage'], true)) {
             $this->resetPage();
         }
+
+        if ($property === 'search' || str_starts_with($property, 'filters.')) {
+            $this->resetSelection();
+        }
     }
 };

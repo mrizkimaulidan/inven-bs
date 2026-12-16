@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\CommodityCondition;
 use App\Livewire\Concerns\WithBulkDelete;
 use App\Livewire\Concerns\WithModal;
 use App\Models\CommodityLocation;
@@ -44,12 +43,7 @@ new #[Title('Halaman Daftar Ruangan')] class extends Component
 
         $query = CommodityLocation::query()
             ->select(['id', 'name', 'description'])
-            ->withCount([
-                'commodities',
-                'commodities as good_conditions_count' => static fn (Builder $query): Builder => $query->where('condition', CommodityCondition::GOOD),
-                'commodities as poor_conditions_count' => static fn (Builder $query): Builder => $query->where('condition', CommodityCondition::POOR),
-                'commodities as heavily_damaged_conditions_count' => static fn (Builder $query): Builder => $query->where('condition', CommodityCondition::HEAVILY_DAMAGED),
-            ]);
+            ->withCommodityConditionCounts();
 
         $query->when($keyword !== '', static function (Builder $query) use ($keyword): void {
             $query->search($keyword);

@@ -1,8 +1,7 @@
 <?php
 
 use App\Exports\CommoditiesExport;
-use App\Livewire\Concerns\AuthorizesModulePermissions;
-use App\Livewire\Forms\ExportForm;
+use App\Livewire\Concerns\WithSpreadsheetExport;
 use App\Models\Commodity;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
@@ -13,37 +12,16 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  */
 new class extends Component
 {
-    use AuthorizesModulePermissions;
+    use WithSpreadsheetExport;
 
-    /**
-     * The export form state.
-     */
-    public ExportForm $form;
-
-    /**
-     * Get the total number of rows that will be exported.
-     */
     #[Computed]
     public function totalRows(): int
     {
         return Commodity::count();
     }
 
-    /**
-     * Handle the export request and download the generated file.
-     *
-     * @return BinaryFileResponse
-     */
     public function export(): BinaryFileResponse
     {
-        $this->authorizeModuleAction('ekspor', 'barang');
-
-        $this->form->validate();
-
-        return (new CommoditiesExport)
-            ->download(
-                $this->form->filename('Data Barang'),
-                $this->form->formatEnum()->writerType(),
-            );
+        return $this->handleExport('barang', new CommoditiesExport, 'Data Barang');
     }
 };

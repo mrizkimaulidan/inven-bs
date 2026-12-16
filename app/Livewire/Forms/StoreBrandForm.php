@@ -3,6 +3,7 @@
 namespace App\Livewire\Forms;
 
 use App\Livewire\Concerns\AuthorizesModulePermissions;
+use App\Livewire\Concerns\HasCatalogFormValidation;
 use App\Models\Brand;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Livewire\Form;
@@ -13,6 +14,7 @@ use Livewire\Form;
 class StoreBrandForm extends Form
 {
     use AuthorizesModulePermissions;
+    use HasCatalogFormValidation;
 
     /**
      * The brand name provided by the user.
@@ -38,9 +40,7 @@ class StoreBrandForm extends Form
      */
     protected function rules(): array
     {
-        return [
-            'name' => ['required', 'string', 'min:3', 'max:255'],
-        ];
+        return $this->catalogRules();
     }
 
     /**
@@ -50,10 +50,6 @@ class StoreBrandForm extends Form
      */
     protected function messages(): array
     {
-        return [
-            'name.required' => 'Nama merek wajib diisi!',
-            'name.min' => 'Nama merek minimal :min karakter!',
-            'name.max' => 'Nama merek maksimal :max karakter!',
-        ];
+        return $this->catalogMessages('merek');
     }
 }

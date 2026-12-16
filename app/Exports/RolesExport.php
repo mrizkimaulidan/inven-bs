@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Models\Role;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Columns\Column;
 use Maatwebsite\Excel\Columns\Number;
@@ -9,7 +10,6 @@ use Maatwebsite\Excel\Columns\Text;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithColumns;
-use Spatie\Permission\Models\Role;
 
 /**
  * Export role records along with assigned permissions and counts.

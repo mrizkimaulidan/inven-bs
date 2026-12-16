@@ -3,6 +3,7 @@
 use App\Livewire\Concerns\WithBulkDelete;
 use App\Livewire\Concerns\WithFilters;
 use App\Livewire\Concerns\WithModal;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -12,7 +13,6 @@ use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Spatie\Permission\Models\Role;
 
 /**
  * Provide the users listing, filters, pagination, and record actions.
@@ -136,6 +136,12 @@ new #[Title('Halaman Daftar Pengguna')] class extends Component
     public function destroy(User $user): void
     {
         $this->authorizeModuleAction('hapus', 'pengguna');
+
+        if ($user->is(auth()->user())) {
+            session()->flash('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
+
+            return;
+        }
 
         $user->delete();
 

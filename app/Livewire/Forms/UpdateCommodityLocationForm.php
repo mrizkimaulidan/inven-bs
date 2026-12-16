@@ -3,6 +3,7 @@
 namespace App\Livewire\Forms;
 
 use App\Livewire\Concerns\AuthorizesModulePermissions;
+use App\Livewire\Concerns\HasCatalogFormValidation;
 use App\Models\CommodityLocation;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Livewire\Form;
@@ -13,6 +14,7 @@ use Livewire\Form;
 class UpdateCommodityLocationForm extends Form
 {
     use AuthorizesModulePermissions;
+    use HasCatalogFormValidation;
 
     /**
      * The commodity location model instance being updated.
@@ -37,7 +39,7 @@ class UpdateCommodityLocationForm extends Form
         $this->authorizeModuleAction('ubah', 'ruangan');
 
         $this->name = trim($this->name);
-        $this->description = $this->description !== null ? trim($this->description) : null;
+        $this->description = $this->normalizeNullableString($this->description);
 
         $this->commodityLocation->update($this->validate());
     }
@@ -49,10 +51,7 @@ class UpdateCommodityLocationForm extends Form
      */
     protected function rules(): array
     {
-        return [
-            'name' => ['required', 'string', 'min:3', 'max:255'],
-            'description' => ['nullable', 'string'],
-        ];
+        return $this->catalogRules(withDescription: true);
     }
 
     /**
@@ -62,12 +61,6 @@ class UpdateCommodityLocationForm extends Form
      */
     protected function messages(): array
     {
-        return [
-            'name.required' => 'Nama ruangan wajib diisi!',
-            'name.min' => 'Nama ruangan minimal :min karakter!',
-            'name.max' => 'Nama ruangan maksimal :max karakter!',
-
-            'description.string' => 'Deskripsi ruangan harus berupa teks!',
-        ];
+        return $this->catalogMessages('ruangan', withDescription: true);
     }
 }

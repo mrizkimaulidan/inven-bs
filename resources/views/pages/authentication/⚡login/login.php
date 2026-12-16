@@ -17,6 +17,7 @@ new #[Layout('layouts::authentication.app')] class extends Component
      */
     public function authenticate(): void
     {
+        $this->form->email = strtolower(trim($this->form->email));
         $validated = $this->form->validate();
 
         $remember = (bool) ($validated['remember'] ?? false);

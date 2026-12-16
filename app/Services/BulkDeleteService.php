@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\AuditableModel;
 use App\Models\AuditLog;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
@@ -21,6 +22,14 @@ class BulkDeleteService
      */
     public function delete(string $modelClass, array $recordIds): int
     {
+        if (is_a($modelClass, User::class, true) && auth()->id() !== null) {
+            $currentUserId = (string) auth()->id();
+            $recordIds = array_values(array_filter(
+                $recordIds,
+                static fn (string $id): bool => $id !== $currentUserId,
+            ));
+        }
+
         if ($recordIds === []) {
             return 0;
         }

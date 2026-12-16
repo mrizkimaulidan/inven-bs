@@ -1,38 +1,21 @@
 <?php
 
 use App\Imports\CommoditiesImport;
-use App\Livewire\Concerns\AuthorizesModulePermissions;
-use App\Livewire\Forms\ImportForm;
+use App\Livewire\Concerns\WithSpreadsheetImport;
 use Livewire\Component;
-use Livewire\WithFileUploads;
-use Maatwebsite\Excel\Facades\Excel;
 
 /**
  * Validate the uploaded spreadsheet, import commodity rows, and redirect after success.
  */
 new class extends Component
 {
-    use AuthorizesModulePermissions;
-    use WithFileUploads;
-
-    /**
-     * The import form state.
-     */
-    public ImportForm $importForm;
+    use WithSpreadsheetImport;
 
     /**
      * Import the uploaded spreadsheet and redirect to the listing.
      */
     public function import(): void
     {
-        $this->authorizeModuleAction('impor', 'barang');
-
-        $this->importForm->validate();
-
-        Excel::import(new CommoditiesImport, $this->importForm->spreadsheetFile);
-
-        session()->flash('success', 'Data barang berhasil diimpor!');
-
-        $this->redirect(route('barang.index'), navigate: true);
+        $this->handleImport('barang', new CommoditiesImport, 'Data barang berhasil diimpor!', 'barang.index');
     }
 };

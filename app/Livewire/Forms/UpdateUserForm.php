@@ -3,11 +3,10 @@
 namespace App\Livewire\Forms;
 
 use App\Livewire\Concerns\AuthorizesModulePermissions;
+use App\Livewire\Concerns\HasUserFormValidation;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Password;
 use Livewire\Form;
 use RuntimeException;
 
@@ -17,6 +16,7 @@ use RuntimeException;
 class UpdateUserForm extends Form
 {
     use AuthorizesModulePermissions;
+    use HasUserFormValidation;
 
     /**
      * The user model instance being updated.
@@ -102,36 +102,7 @@ class UpdateUserForm extends Form
      */
     protected function rules(): array
     {
-        return [
-            'role_id' => [
-                'required',
-                'integer',
-                'exists:roles,id',
-            ],
-            'name' => [
-                'required',
-                'string',
-                'min:3',
-                'max:255',
-            ],
-            'email' => [
-                'required',
-                'string',
-                'email',
-                'max:255',
-                Rule::unique('users', 'email')->ignore($this->user->id),
-            ],
-            'password' => [
-                'nullable',
-                'string',
-                Password::min(8),
-                'confirmed',
-            ],
-            'password_confirmation' => [
-                'nullable',
-                'string',
-            ],
-        ];
+        return $this->userRules($this->user->id);
     }
 
     /**
@@ -141,24 +112,6 @@ class UpdateUserForm extends Form
      */
     protected function messages(): array
     {
-        return [
-            'role_id.required' => 'Peran wajib dipilih!',
-            'role_id.integer' => 'Peran tidak valid!',
-            'role_id.exists' => 'Peran yang dipilih tidak terdaftar!',
-
-            'name.required' => 'Nama lengkap wajib diisi!',
-            'name.string' => 'Nama lengkap harus berupa teks!',
-            'name.min' => 'Nama lengkap minimal :min karakter!',
-            'name.max' => 'Nama lengkap maksimal :max karakter!',
-
-            'email.required' => 'Alamat email wajib diisi!',
-            'email.string' => 'Alamat email harus berupa teks!',
-            'email.email' => 'Format alamat email tidak valid!',
-            'email.max' => 'Alamat email maksimal :max karakter!',
-            'email.unique' => 'Alamat email sudah terdaftar!',
-
-            'password.min' => 'Kata sandi minimal :min karakter!',
-            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok!',
-        ];
+        return $this->userMessages();
     }
 }

@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\CommodityCondition;
 use App\Livewire\Concerns\WithBulkDelete;
 use App\Livewire\Concerns\WithModal;
 use App\Models\Brand;
@@ -44,12 +43,7 @@ new #[Title('Halaman Daftar Merek')] class extends Component
 
         $query = Brand::query()
             ->select(['id', 'name'])
-            ->withCount([
-                'commodities',
-                'commodities as good_conditions_count' => static fn (Builder $query): Builder => $query->where('condition', CommodityCondition::GOOD),
-                'commodities as poor_conditions_count' => static fn (Builder $query): Builder => $query->where('condition', CommodityCondition::POOR),
-                'commodities as heavily_damaged_conditions_count' => static fn (Builder $query): Builder => $query->where('condition', CommodityCondition::HEAVILY_DAMAGED),
-            ]);
+            ->withCommodityConditionCounts();
 
         $query->when($keyword !== '', static function (Builder $query) use ($keyword): void {
             $query->search($keyword);
