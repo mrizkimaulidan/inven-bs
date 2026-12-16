@@ -127,7 +127,7 @@
                             <div class="mb-1">
                                 <span class="badge badge-info">{{ $eventLabel }}</span>
                             </div>
-                            <div class="text-dark">{{ $log->description ?? '-' }}</div>
+                            <div>{{ $log->description ?? '-' }}</div>
                         </td>
 
                         <td class="align-middle text-nowrap">

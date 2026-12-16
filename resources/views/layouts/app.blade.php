@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no" />
     <title>{{ $title ?? config('app.name') }} &mdash; {{ config('app.name') }}</title>
 
+    <x-theme-init />
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <!-- General CSS Files -->
@@ -44,6 +46,18 @@
                 </ul>
 
                 <ul class="navbar-nav navbar-right">
+                    <li class="mr-2">
+                        <a
+                            href="#"
+                            id="theme-toggle"
+                            class="nav-link nav-link-lg"
+                            aria-label="Aktifkan mode gelap"
+                            title="Mode Gelap"
+                        >
+                            <i class="fas fa-moon" aria-hidden="true"></i>
+                        </a>
+                    </li>
+
                     <li class="dropdown">
                         <a href="#" data-toggle="dropdown" class="nav-link dropdown-toggle nav-link-lg nav-link-user">
                             <img

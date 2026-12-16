@@ -6,7 +6,7 @@
     <div class="accordion pb-3" id="{{ $id }}">
         <div class="accordion-item rounded border">
             <a
-                class="accordion-header card-header d-flex align-items-center text-decoration-none text-dark bg-white p-3"
+                class="accordion-header card-header d-flex align-items-center text-decoration-none p-3"
                 id="{{ $id }}-header"
                 href="#{{ $id }}-body"
                 role="button"

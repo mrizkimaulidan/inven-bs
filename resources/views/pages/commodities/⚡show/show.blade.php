@@ -84,7 +84,7 @@
 
         <div class="row">
             <div class="col-md-4 mb-md-0 mb-3">
-                <div class="bg-light h-100 rounded border px-3 py-2">
+                <div class="h-100 rounded border px-3 py-2">
                     <div class="d-flex align-items-center mb-2">
                         <div
                             class="bg-primary d-flex align-items-center justify-content-center mr-2 rounded text-white"
@@ -99,7 +99,7 @@
             </div>
 
             <div class="col-md-4 mb-md-0 mb-3">
-                <div class="bg-light h-100 rounded border px-3 py-2">
+                <div class="h-100 rounded border px-3 py-2">
                     <div class="d-flex align-items-center mb-2">
                         <div
                             class="bg-success d-flex align-items-center justify-content-center mr-2 rounded text-white"
@@ -116,7 +116,7 @@
             </div>
 
             <div class="col-md-4">
-                <div class="bg-light h-100 rounded border px-3 py-2">
+                <div class="h-100 rounded border px-3 py-2">
                     <div class="d-flex align-items-center mb-2">
                         <div
                             class="bg-info d-flex align-items-center justify-content-center mr-2 rounded text-white"
@@ -161,7 +161,7 @@
                 <i class="fas fa-sticky-note mr-1" aria-hidden="true"></i>
                 Catatan
             </label>
-            <div class="bg-light rounded border px-3 py-2">
+            <div class="rounded border px-3 py-2">
                 <i class="fas fa-info-circle text-warning mr-1" aria-hidden="true"></i>
                 {{ filled($commodity?->notes) ? $commodity->notes : '-' }}
             </div>

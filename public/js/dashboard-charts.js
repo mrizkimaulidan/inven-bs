@@ -220,11 +220,13 @@
             });
 
             document.addEventListener("livewire:navigated", scheduleRender);
+            document.addEventListener("theme:changed", scheduleRender);
 
             document.addEventListener(
                 "livewire:navigating",
                 () => {
                     document.removeEventListener("livewire:navigated", scheduleRender);
+                    document.removeEventListener("theme:changed", scheduleRender);
                     if (renderFrame !== null) {
                         cancelAnimationFrame(renderFrame);
                     }

@@ -46,10 +46,7 @@
                     style="height: 220px; object-fit: cover"
                 />
             @else
-                <div
-                    class="bg-light d-flex align-items-center justify-content-center mb-4 rounded border"
-                    style="height: 220px"
-                >
+                <div class="d-flex align-items-center justify-content-center mb-4 rounded border" style="height: 220px">
                     <i class="fas fa-image fa-3x text-muted" aria-hidden="true"></i>
                 </div>
             @endif
@@ -58,7 +55,7 @@
                 <div class="h5 font-weight-bold mb-1">{{ $commodityName }}</div>
                 <div class="text-muted small">
                     <i class="fas fa-code mr-1" aria-hidden="true"></i>
-                    <span class="font-weight-bold text-dark">{{ $itemCode }}</span>
+                    <span class="font-weight-bold">{{ $itemCode }}</span>
                 </div>
             </div>
 
@@ -112,13 +109,13 @@
                 @endif
             </div>
 
-            <div class="bg-light mt-3 rounded border px-3 py-3 text-center">
+            <div class="mt-3 rounded border px-3 py-3 text-center">
                 <div class="text-muted small mb-2"><i class="fas fa-qrcode mr-1" aria-hidden="true"></i>Kode QR</div>
-                <code class="d-block text-dark font-weight-bold">{{ $qrCodeText }}</code>
+                <code class="d-block font-weight-bold">{{ $qrCodeText }}</code>
             </div>
         </div>
 
-        <div class="card-footer bg-white py-3 text-center">
+        <div class="card-footer py-3 text-center">
             <small class="text-muted">
                 <i class="fas fa-lock mr-1" aria-hidden="true"></i>
                 Diverifikasi pada {{ $verifiedAt }} WIB

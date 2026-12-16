@@ -221,7 +221,75 @@ if (window.Livewire) {
     });
 }
 
+const themeStorageKey = "inven-bs-theme";
+
+const resolvePreferredTheme = () => {
+    const stored = localStorage.getItem(themeStorageKey);
+
+    if (stored === "dark" || stored === "light") {
+        return stored;
+    }
+
+    return window.matchMedia &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+};
+
+const updateThemeToggleButton = (theme) => {
+    const button = document.getElementById("theme-toggle");
+
+    if (!button) {
+        return;
+    }
+
+    const icon = button.querySelector("i");
+    const isDark = theme === "dark";
+
+    button.setAttribute(
+        "aria-label",
+        isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap",
+    );
+    button.setAttribute(
+        "title",
+        isDark ? "Mode Terang" : "Mode Gelap",
+    );
+
+    if (icon) {
+        icon.classList.toggle("fa-sun", isDark);
+        icon.classList.toggle("fa-moon", !isDark);
+    }
+};
+
+const applyTheme = (theme) => {
+    document.documentElement.setAttribute("data-theme", theme);
+    updateThemeToggleButton(theme);
+};
+
+document.addEventListener("click", (event) => {
+    const toggle = event.target.closest("#theme-toggle");
+
+    if (!toggle) {
+        return;
+    }
+
+    event.preventDefault();
+
+    const current =
+        document.documentElement.getAttribute("data-theme") === "dark"
+            ? "dark"
+            : "light";
+    const next = current === "dark" ? "light" : "dark";
+
+    localStorage.setItem(themeStorageKey, next);
+    applyTheme(next);
+    document.dispatchEvent(new CustomEvent("theme:changed", { detail: { theme: next } }));
+});
+
+applyTheme(resolvePreferredTheme());
+
 document.addEventListener("livewire:navigated", () => {
+    applyTheme(resolvePreferredTheme());
     initializeBootstrapPlugins();
     initializeTemplateWidgets();
 });

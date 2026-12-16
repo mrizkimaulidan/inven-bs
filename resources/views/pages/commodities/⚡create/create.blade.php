@@ -181,7 +181,7 @@
                                         Total Harga (Rp)
                                     </label>
 
-                                    <div id="total_price" class="bg-light rounded border px-3 py-2">
+                                    <div id="total_price" class="rounded border px-3 py-2">
                                         <div class="font-weight-bold">{{ $this->totalPriceFormatted }}</div>
                                         @if ($rawTotal > 0)
                                             <hr class="my-2" />
@@ -249,7 +249,7 @@
                                             </small>
                                         @else
                                             <div
-                                                class="d-flex align-items-center justify-content-center bg-light rounded border"
+                                                class="d-flex align-items-center justify-content-center rounded border"
                                                 style="width: 120px; height: 120px"
                                             >
                                                 <i class="fas fa-image fa-2x text-muted" aria-hidden="true"></i>

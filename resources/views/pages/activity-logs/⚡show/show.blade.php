@@ -14,7 +14,7 @@
 
 <x-modal title="Detail Log Aktivitas" size="lg" :scrollable="true">
     <x-slot:body>
-        <div class="bg-light mb-4 rounded border p-3">
+        <div class="mb-4 rounded border p-3">
             <div class="d-flex justify-content-between align-items-start mb-2 flex-wrap">
                 <div class="d-flex align-items-center mb-1 flex-wrap">
                     <x-badge
@@ -40,13 +40,13 @@
                 </small>
             </div>
 
-            <h5 class="font-weight-bold text-dark mb-2">{{ $auditLog?->description ?? '-' }}</h5>
+            <h5 class="font-weight-bold mb-2">{{ $auditLog?->description ?? '-' }}</h5>
 
             @if (filled($auditLog?->subject_label) || $subjectBasename)
                 <div class="d-flex align-items-center text-muted small border-top flex-wrap pt-2">
                     <i class="fas fa-cube text-primary mr-2" aria-hidden="true"></i>
                     <span class="mr-1">Objek Terkait:</span>
-                    <strong class="text-dark mr-2">
+                    <strong class="mr-2">
                         {{ $auditLog?->subject_label ?? ($subjectBasename . ($auditLog?->subject_id ? ' #' . $auditLog->subject_id : '')) }}
                     </strong>
                     @if ($subjectBasename && filled($auditLog?->subject_id))
@@ -64,7 +64,7 @@
                     <i class="fas fa-fingerprint" aria-hidden="true"></i>
                 </span>
                 <div>
-                    <h6 class="font-weight-bold text-dark mb-0">Pelaku &amp; Konteks Request</h6>
+                    <h6 class="font-weight-bold mb-0">Pelaku &amp; Konteks Request</h6>
                     <small class="text-muted">Identitas pengguna dan informasi jaringan saat aktivitas terjadi</small>
                 </div>
             </div>
@@ -76,7 +76,7 @@
                             <i class="fas fa-user-circle text-primary mr-2" aria-hidden="true"></i>
                             <small class="text-uppercase font-weight-bold text-muted">Pelaku</small>
                         </div>
-                        <div class="font-weight-bold text-dark">{{ $auditLog?->causer_name ?? 'Sistem' }}</div>
+                        <div class="font-weight-bold">{{ $auditLog?->causer_name ?? 'Sistem' }}</div>
                         @if (filled($auditLog?->causer_type) || filled($auditLog?->causer_id))
                             <small class="text-muted d-block mt-1">
                                 {{ $causerBasename }}
@@ -107,7 +107,7 @@
                             <i class="fas fa-link text-secondary mr-2" aria-hidden="true"></i>
                             <small class="text-uppercase font-weight-bold text-muted">Request URL</small>
                         </div>
-                        <div class="text-break bg-light rounded px-2 py-1">
+                        <div class="text-break rounded border px-2 py-1">
                             <code class="small">{{ $auditLog?->request_url ?? '-' }}</code>
                         </div>
                     </div>
@@ -135,7 +135,7 @@
                             <i class="fas fa-right-left" aria-hidden="true"></i>
                         </span>
                         <div>
-                            <h6 class="font-weight-bold text-dark mb-0">Perubahan Data (Diff)</h6>
+                            <h6 class="font-weight-bold mb-0">Perubahan Data (Diff)</h6>
                             <small class="text-muted">Perbandingan nilai field sebelum dan sesudah perubahan</small>
                         </div>
                     </div>
@@ -184,14 +184,14 @@
                         <i class="fas fa-sliders" aria-hidden="true"></i>
                     </span>
                     <div>
-                        <h6 class="font-weight-bold text-dark mb-0">Properties Tambahan</h6>
+                        <h6 class="font-weight-bold mb-0">Properties Tambahan</h6>
                         <small class="text-muted">Data metadata JSON yang tersimpan pada log</small>
                     </div>
                 </div>
 
-                <div class="bg-light rounded border p-3">
+                <div class="rounded border p-3">
                     <pre
-                        class="text-dark small mb-0"
+                        class="small mb-0"
                         style="max-height: 240px; overflow: auto"
                     ><code>{{ $prettyProperties }}</code></pre>
                 </div>

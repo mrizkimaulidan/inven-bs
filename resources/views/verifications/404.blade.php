@@ -34,7 +34,7 @@
             </a>
         </div>
 
-        <div class="card-footer text-muted bg-white py-3 text-center">
+        <div class="card-footer text-muted py-3 text-center">
             <small>
                 <i class="fas fa-clock mr-1" aria-hidden="true"></i>
                 {{ $printedTimestamp }} WIB

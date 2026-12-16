@@ -5,7 +5,7 @@
 <div>
     <x-modal title="Kode QR Barang">
         <x-slot:body>
-            <div class="bg-light d-flex flex-column align-items-center justify-content-center rounded px-3 py-5">
+            <div class="d-flex flex-column align-items-center justify-content-center rounded border px-3 py-5">
                 @if ($qrMarkup)
                     <div class="rounded border bg-white p-4 shadow-sm">
                         <div class="qrcode-media d-flex align-items-center justify-content-center">
@@ -13,12 +13,12 @@
                         </div>
                     </div>
                 @else
-                    <div class="text-muted small rounded border bg-white p-4 shadow-sm">Kode QR belum tersedia.</div>
+                    <div class="text-muted small rounded border p-4 shadow-sm">Kode QR belum tersedia.</div>
                 @endif
 
-                <div class="d-inline-flex align-items-center rounded-pill d-print-none mt-4 border bg-white px-3 py-2 shadow-sm">
+                <div class="d-inline-flex align-items-center rounded-pill d-print-none mt-4 border px-3 py-2 shadow-sm">
                     <i class="fas fa-qrcode text-primary mr-2" aria-hidden="true"></i>
-                    <span class="small font-weight-bold text-dark">Kode QR Barang</span>
+                    <span class="small font-weight-bold">Kode QR Barang</span>
                 </div>
 
                 <p class="text-muted small d-print-none mt-3 mb-0 text-center">

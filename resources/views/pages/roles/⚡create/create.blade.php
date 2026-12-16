@@ -30,7 +30,7 @@
                                         <i class="fas fa-check-circle mr-1" aria-hidden="true"></i>
                                         Hak Akses Terpilih
                                     </label>
-                                    <div class="bg-light rounded border px-3 py-2">
+                                    <div class="rounded border px-3 py-2">
                                         <div class="font-weight-bold">
                                             <span>{{ $selectedCount }}</span>
                                             / {{ $totalCount }} hak akses dipilih
