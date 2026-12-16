@@ -5,7 +5,7 @@ Aplikasi inventaris barang sekolah berbasis Laravel dan Livewire. Aplikasi ini m
 ## Showcase
 
 <p align="center">
-  <img src="public/img/showcase.jpeg" alt="Tampilan Inven BS dalam mode terang dan gelap" width="900">
+  <img src="public/img/showcase.png" alt="Tampilan Inven BS dalam mode terang dan gelap" width="900">
 </p>
 
 ## Fitur
