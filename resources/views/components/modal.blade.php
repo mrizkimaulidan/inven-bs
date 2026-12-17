@@ -29,7 +29,9 @@
             <div class="modal-body">{{ $body ?? '' }}</div>
 
             <div class="modal-footer br">
-                <button wire:click="$dispatch('closeModal')" type="button" class="btn btn-secondary">Tutup</button>
+                <button wire:click="$dispatch('closeModal')" type="button" class="btn btn-secondary text-dark">
+                    Tutup
+                </button>
 
                 {{ $footer ?? '' }}
             </div>

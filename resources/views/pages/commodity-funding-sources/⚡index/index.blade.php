@@ -99,7 +99,7 @@
                     @if ($canPrint)
                         <a
                             href="{{ route('perolehan.pdf') }}"
-                            class="btn btn-secondary mr-2 mb-2"
+                            class="btn btn-secondary text-dark mr-2 mb-2"
                             title="Cetak"
                             target="_blank"
                             rel="noopener noreferrer"

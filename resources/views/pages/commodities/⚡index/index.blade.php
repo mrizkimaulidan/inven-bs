@@ -147,7 +147,7 @@
                     @if ($canPrint)
                         <a
                             href="{{ route('barang.pdf.all') }}"
-                            class="btn btn-secondary mr-2 mb-2"
+                            class="btn btn-secondary text-dark mr-2 mb-2"
                             title="Cetak"
                             target="_blank"
                             rel="noopener noreferrer"
@@ -564,7 +564,7 @@
                                     @if ($canPrint)
                                         <a
                                             href="{{ route('barang.pdf', $commodity->qr_code) }}"
-                                            class="btn btn-sm btn-secondary"
+                                            class="btn btn-sm btn-secondary text-dark"
                                             aria-label="Cetak kode QR barang"
                                             data-toggle="tooltip"
                                             data-placement="top"
