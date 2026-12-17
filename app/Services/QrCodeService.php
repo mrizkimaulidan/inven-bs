@@ -63,9 +63,16 @@ readonly class QrCodeService
      */
     private function renderQrCode(string $format, string $code, int $size): string
     {
-        return (string) QrCode::format($format)
+        $builder = QrCode::format($format)
             ->size($size)
-            ->color(0, 0, 0, 100)
-            ->generate($this->verificationUrl($code));
+            ->color(0, 0, 0, 100);
+
+        $payload = $this->verificationUrl($code);
+
+        if ($format === 'png') {
+            return (string) $builder->generateRaw($payload);
+        }
+
+        return (string) $builder->generate($payload);
     }
 }
