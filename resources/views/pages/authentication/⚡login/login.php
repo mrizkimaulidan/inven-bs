@@ -34,6 +34,6 @@ new #[Layout('layouts::authentication.app')] class extends Component
         $this->reset('form.password');
         request()->session()->regenerate();
 
-        $this->redirectIntended(route('beranda'), navigate: true);
+        $this->redirectIntended(route('beranda'));
     }
 };
